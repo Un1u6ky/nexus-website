@@ -173,25 +173,6 @@ export const features: Feature[] = [
     visual: "transfer",
   },
   {
-    category: "share",
-    name: ["Send a link", "Передача ссылок"],
-    summary: [
-      "Send a link or text to another device and pick it up there.",
-      "Отправьте ссылку или текст и откройте его на другом устройстве.",
-    ],
-    example: [
-      "Choose a paired device and send the address. On iPhone, use Share → Links in Nexus to send a link or reopen one from Recent.",
-      "Выберите сопряжённое устройство и отправьте адрес. На iPhone откройте «Обмен → Ссылки» в Nexus, чтобы отправить ссылку или открыть её повторно из списка недавних.",
-    ],
-    support: [
-      "full",
-      "full",
-      "full",
-      "full",
-      ["partial", ["In the app", "В приложении"]],
-    ],
-  },
-  {
     slug: "remote-desktop",
     category: "screen",
     name: ["Remote desktop", "Удалённый рабочий стол"],

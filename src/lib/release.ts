@@ -64,6 +64,8 @@ function assetArchitecture(
   if (/(?:^|[_.-])(?:x86|i[3-6]86)(?:[_.-]|$)/i.test(name)) return "x86";
   if (platform === "macos" && version === "1.2") return "Apple silicon";
   if (platform === "windows" && version === "1.2") return "x64";
+  if (platform === "android" && version === "1.2" && name === "Nexus-1.2.apk")
+    return "arm64-v8a, x86_64";
   if (platform === "ios") return "ARM64";
   return "";
 }

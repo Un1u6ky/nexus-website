@@ -66,5 +66,34 @@ const groups = [
         {ru ? "Исходный код сайта" : "Website source code"}
       </a>
     </div>
+    <details class="icon-credits">
+      <summary>{ru ? "Лицензии значков" : "Icon licenses"}</summary>
+      <p>
+        {ru
+          ? "Изображение робота Android создано и опубликовано Google. Оно используется по лицензии"
+          : "The Android robot artwork comes from Google and is used under the"}{" "}
+        <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>.
+      </p>
+      <p>
+        {ru
+          ? "Пингвин Tux — Ларри Юинг (lewing@isc.tamu.edu) и The GIMP."
+          : "Tux by Larry Ewing (lewing@isc.tamu.edu) and The GIMP."}
+      </p>
+    </details>
   </div>
 </footer>
+
+<style>
+  .icon-credits {
+    color: var(--muted);
+    font-size: 0.79rem;
+    margin-top: 0.7rem;
+  }
+  .icon-credits summary {
+    cursor: pointer;
+    width: fit-content;
+  }
+  .icon-credits p {
+    margin-top: 0.55rem;
+  }
+</style>

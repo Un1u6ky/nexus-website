@@ -87,8 +87,14 @@ export const platformGuides: Article[] = platformIds.map((id) => {
       {
         title: ["Connect a second device", "Подключение второго устройства"],
         text: [
-          "Open Nexus on both devices on the same local network. In Add device, compare the code shown on both screens and confirm on each device.",
-          "Откройте Nexus на обоих устройствах в одной локальной сети. В разделе «Добавить устройство» сверьте коды на двух экранах и подтвердите сопряжение на каждом устройстве.",
+          "Open Nexus on both devices on the same local network. To use features that require trust, choose Add device, compare the codes and confirm on both devices.",
+          "Откройте Nexus на обоих устройствах в одной локальной сети. Для функций, которым нужно доверие, выберите «Добавить устройство», сверьте коды и подтвердите сопряжение на обоих устройствах.",
+        ],
+        points: [
+          [
+            "To send a file from an iPhone or Android phone without pairing, open Share → Files and choose the untrusted device. Confirm the warning on your phone. The recipient then accepts the transfer.",
+            "Чтобы отправить файл с iPhone или Android без сопряжения, откройте «Обмен → Файлы» и выберите неподтверждённое устройство. Подтвердите отправку после предупреждения. Получателю нужно принять передачу.",
+          ],
         ],
         links: [
           {
@@ -100,20 +106,6 @@ export const platformGuides: Article[] = platformIds.map((id) => {
           },
         ],
       },
-      ...(id === "ios"
-        ? [
-            {
-              title: [
-                "Send links from Nexus",
-                "Передача ссылок из Nexus",
-              ] as const,
-              text: [
-                "In Nexus on your iPhone, open Share → Links and choose a trusted device. Paste the address and send it. Open Recent to find your previous links.",
-                "В Nexus на iPhone откройте «Обмен → Ссылки» и выберите доверенное устройство. Вставьте адрес и отправьте его. Ранее переданные ссылки можно найти в списке недавних.",
-              ] as const,
-            },
-          ]
-        : []),
     ],
   };
 });

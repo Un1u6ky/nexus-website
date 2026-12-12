@@ -68,6 +68,9 @@ test("uses a previous catalog on rate limit, then bundled snapshot if unavailabl
   }, "https://test.pages.dev");
   expect(baseline?.current).toBe(false);
   expect(baseline?.id).toBe(snapshot.id);
+  expect(
+    baseline?.installers.find((item) => item.name === "Nexus-1.2.apk")?.arch,
+  ).toBe("arm64-v8a, x86_64");
 });
 
 test("renders localized notes safely", () => {

@@ -63,5 +63,6 @@ separate repository under [its own license](https://github.com/Un1u6ky/nexus/blo
 
 ### Значки платформ / Platform icons
 
+- Android robot artwork by Google, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). The original SVG is available in the [Android brand guidelines](https://developer.android.com/distribute/marketing-tools/brand-guidelines#android-robot).
 - Tux by Larry Ewing (lewing@isc.tamu.edu) and The GIMP. The [Devicon SVG](https://github.com/devicons/devicon/tree/master/icons/linux) is displayed as a resized PNG.
 - Finder and the Apple logo are associated with Apple. The Finder icon comes from macOS and the Apple SVG is from [Devicon](https://github.com/devicons/devicon/tree/master/icons/apple). The Windows mark identifies Microsoft Windows.
