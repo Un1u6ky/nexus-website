@@ -23,19 +23,19 @@ const icons = {
 const illustrations = {
   transfer: {
     file: "macos-share",
-    width: 950,
-    height: 668,
+    width: 1040,
+    height: 732,
     alt: ru
       ? "Раздел передачи файлов Nexus на Mac"
       : "Nexus file sharing on a Mac",
   },
   screen: {
-    file: "windows-devices",
-    width: 920,
-    height: 647,
+    file: "windows-remote-desktop",
+    width: 1106,
+    height: 754,
     alt: ru
-      ? "Список устройств Nexus на Windows"
-      : "Nexus device list on Windows",
+      ? "Удалённый рабочий стол в Nexus на Windows"
+      : "Remote desktop in Nexus on Windows",
   },
   camera: {
     file: "macos-phone",
@@ -46,10 +46,12 @@ const illustrations = {
       : "Nexus phone camera section on a Mac",
   },
   controls: {
-    file: "linux-devices",
-    width: 850,
-    height: 598,
-    alt: ru ? "Список устройств Nexus на Linux" : "Nexus device list on Linux",
+    file: "linux-trackpad-permission",
+    width: 1106,
+    height: 751,
+    alt: ru
+      ? "Разрешение управления с iPhone в Nexus на Linux"
+      : "Remote control permission for iPhone in Nexus on Linux",
   },
 };
 const cards = features.filter(
@@ -88,6 +90,21 @@ const cards = features.filter(
             loading="lazy"
             decoding="async"
           />
+          {visual === "controls" && (
+            <img
+              class="trackpad-preview"
+              src="/media/ios-trackpad.webp"
+              width="1100"
+              height="506"
+              alt={
+                ru
+                  ? "Сенсорная панель Nexus на iPhone"
+                  : "Nexus trackpad on iPhone"
+              }
+              loading="lazy"
+              decoding="async"
+            />
+          )}
         </div>
       </article>
     );
@@ -162,14 +179,36 @@ const cards = features.filter(
     border-radius: 12px;
     box-shadow: 0 12px 40px #12132b42;
   }
+  .screen .feature-media,
+  .controls .feature-media {
+    display: grid;
+    align-self: center;
+    margin: 0;
+    overflow: visible;
+  }
+  .screen .feature-media img,
+  .controls .feature-media img {
+    position: static;
+    width: 100%;
+    max-width: none;
+  }
+  .controls .feature-media {
+    padding-inline-start: 10%;
+  }
+  .controls .feature-media .trackpad-preview {
+    z-index: 1;
+    width: 82%;
+    margin-block-start: -14%;
+    margin-inline-start: -10%;
+    border: 2px solid #444649;
+  }
   @media (min-width: 1020px) {
     .feature-card.transfer,
     .feature-card.controls {
       grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
       grid-template-rows: 1fr;
     }
-    .transfer .feature-media img,
-    .controls .feature-media img {
+    .transfer .feature-media img {
       width: 110%;
       max-width: none;
       top: 21%;
