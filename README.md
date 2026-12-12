@@ -4,7 +4,7 @@
 
 ## Русский
 
-Двуязычный статический сайт приложения Nexus. Английские страницы доступны от корня, русские — от `/ru/`. Исходники находятся в приватном репозитории [Un1u6ky/nexus-website](https://github.com/Un1u6ky/nexus-website).
+Двуязычный статический сайт приложения Nexus. Английские страницы доступны от корня, русские — от `/ru/`. 
 
 ### Локальный запуск
 
@@ -45,7 +45,7 @@ npm test
 
 ## English
 
-The bilingual static website for Nexus. English pages start at the root and Russian pages start at `/ru/`. The source is in the private [Un1u6ky/nexus-website repository](https://github.com/Un1u6ky/nexus-website).
+The bilingual static website for Nexus. English pages start at the root and Russian pages start at `/ru/`. 
 
 ### Local development
 
