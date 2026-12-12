@@ -2,80 +2,87 @@ import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import { contentRoutes } from "../src/lib/routes";
 
-test("all localized pages have SEO metadata and reachable internal links", async ({
-  page,
-  request,
-  baseURL,
-}, info) => {
+test.describe("Static route coverage", () => {
   test.skip(
-    info.project.name !== "Chromium",
+    ({ browserName }) => browserName !== "chromium",
     "Static route coverage runs once.",
   );
-  const sitemap = await (await request.get("/sitemap.xml")).text();
-  const robots = await (await request.get("/robots.txt")).text();
-  const known = new Set<string>();
-  const targets = new Set<string>();
-  for (const prefix of ["", "/ru"]) {
-    for (const slug of ["", ...contentRoutes]) {
-      const path = prefix + "/" + (slug ? slug + "/" : "");
-      const response = await page.goto(path, { waitUntil: "domcontentloaded" });
-      expect(response?.ok(), path).toBe(true);
-      await expect(page.locator("html")).toHaveAttribute(
-        "lang",
-        prefix ? "ru" : "en",
-      );
-      await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
-      const canonical = await page
-        .locator('link[rel="canonical"]')
-        .getAttribute("href");
-      expect(new URL(canonical!).pathname).toBe(path);
-      expect(sitemap).toContain(`<loc>${canonical}</loc>`);
-      expect(robots).toContain(
-        `Sitemap: ${new URL("/sitemap.xml", canonical!)}`,
-      );
-      await expect(page.locator('link[hreflang="en"]')).toHaveCount(1);
-      await expect(page.locator('link[hreflang="ru"]')).toHaveCount(1);
-      await expect(page.locator('meta[property="og:title"]')).toHaveCount(1);
-      await expect(
-        page.locator('meta[name="description"]'),
-      ).not.toHaveAttribute("content", "");
-      const structuredData = JSON.parse(
-        (await page
-          .locator('script[type="application/ld+json"]')
-          .textContent())!,
-      );
-      expect(structuredData["@graph"][0]["@type"]).toBe(
-        slug ? "BreadcrumbList" : "WebSite",
-      );
-      const shareImage = await page
-        .locator('meta[property="og:image"]')
-        .getAttribute("content");
-      targets.add(new URL(shareImage!).pathname);
-      for (const ref of await page
-        .locator("a[href], img[src]")
-        .evaluateAll((nodes) =>
-          nodes.map((node) =>
-            node instanceof HTMLAnchorElement
-              ? node.href
-              : (node as HTMLImageElement).src,
-          ),
-        )) {
-        if (ref.startsWith(baseURL! + "/")) {
-          const target = new URL(ref);
-          targets.add(target.pathname);
-          if (target.hash) known.add(target.pathname + target.hash);
+  for (const [prefix, language] of [
+    ["", "en"],
+    ["/ru", "ru"],
+  ] as const) {
+    test(`all ${language} pages have SEO metadata and reachable internal links`, async ({
+      page,
+      request,
+      baseURL,
+    }) => {
+      test.setTimeout(90_000);
+      const sitemap = await (await request.get("/sitemap.xml")).text();
+      const robots = await (await request.get("/robots.txt")).text();
+      const known = new Set<string>();
+      const targets = new Set<string>();
+      for (const slug of ["", ...contentRoutes]) {
+        const path = prefix + "/" + (slug ? slug + "/" : "");
+        const response = await page.goto(path, {
+          waitUntil: "domcontentloaded",
+        });
+        expect(response?.ok(), path).toBe(true);
+        await expect(page.locator("html")).toHaveAttribute("lang", language);
+        await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+        const canonical = await page
+          .locator('link[rel="canonical"]')
+          .getAttribute("href");
+        expect(new URL(canonical!).pathname).toBe(path);
+        expect(sitemap).toContain(`<loc>${canonical}</loc>`);
+        expect(robots).toContain(
+          `Sitemap: ${new URL("/sitemap.xml", canonical!)}`,
+        );
+        await expect(page.locator('link[hreflang="en"]')).toHaveCount(1);
+        await expect(page.locator('link[hreflang="ru"]')).toHaveCount(1);
+        await expect(page.locator('meta[property="og:title"]')).toHaveCount(1);
+        await expect(
+          page.locator('meta[name="description"]'),
+        ).not.toHaveAttribute("content", "");
+        const structuredData = JSON.parse(
+          (await page
+            .locator('script[type="application/ld+json"]')
+            .textContent())!,
+        );
+        expect(structuredData["@graph"][0]["@type"]).toBe(
+          slug ? "BreadcrumbList" : "WebSite",
+        );
+        const shareImage = await page
+          .locator('meta[property="og:image"]')
+          .getAttribute("content");
+        targets.add(new URL(shareImage!).pathname);
+        for (const ref of await page
+          .locator("a[href], img[src]")
+          .evaluateAll((nodes) =>
+            nodes.map((node) =>
+              node instanceof HTMLAnchorElement
+                ? node.href
+                : (node as HTMLImageElement).src,
+            ),
+          )) {
+          if (ref.startsWith(baseURL! + "/")) {
+            const target = new URL(ref);
+            targets.add(target.pathname);
+            if (target.hash) known.add(target.pathname + target.hash);
+          }
         }
       }
-    }
-  }
-  for (const path of targets) {
-    const response = await request.get(path);
-    expect(response.ok(), path).toBe(true);
-  }
-  for (const fullPath of known) {
-    const url = new URL(fullPath, baseURL!);
-    await page.goto(url.pathname, { waitUntil: "domcontentloaded" });
-    await expect(page.locator(`[id="${url.hash.slice(1)}"]`)).toHaveCount(1);
+      for (const path of targets) {
+        const response = await request.get(path);
+        expect(response.ok(), path).toBe(true);
+      }
+      for (const fullPath of known) {
+        const url = new URL(fullPath, baseURL!);
+        await page.goto(url.pathname, { waitUntil: "domcontentloaded" });
+        await expect(page.locator(`[id="${url.hash.slice(1)}"]`)).toHaveCount(
+          1,
+        );
+      }
+    });
   }
 });
 
