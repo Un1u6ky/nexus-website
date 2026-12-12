@@ -21,6 +21,25 @@ export interface Article {
   links?: Action[];
 }
 
+const iosSigningSteps: Text[] = [
+  [
+    "Download the IPA from the iPhone section of the Nexus catalog.",
+    "Скачайте IPA из раздела iPhone на странице загрузок Nexus.",
+  ],
+  [
+    "On a Mac or Windows PC, set up AltStore Classic or Sideloadly from its official site. Connect your iPhone, select the downloaded IPA in the signing tool, and install it using your own Apple Account.",
+    "На Mac или Windows установите AltStore Classic или Sideloadly с официального сайта. Подключите iPhone, выберите скачанный IPA в программе и установите его с подписью вашей учётной записи Apple.",
+  ],
+  [
+    "If iOS asks you to trust the signing identity, check that it is yours under Settings → General → VPN & Device Management. Enable Developer Mode under Settings → Privacy & Security if required for the installation.",
+    "Если iOS запрашивает доверие к подписи, убедитесь, что она ваша, в разделе «Настройки → Основные → VPN и управление устройством». Если это нужно для установки, включите «Режим разработчика» в разделе «Настройки → Конфиденциальность и безопасность».",
+  ],
+  [
+    "Check the expiration in your signing tool and refresh the signature before it expires.",
+    "Проверьте срок действия в программе установки и обновите подпись до его окончания.",
+  ],
+];
+
 export const platformGuides: Article[] = platformIds.map((id) => {
   const platform = platforms[id];
   return {
@@ -31,6 +50,8 @@ export const platformGuides: Article[] = platformIds.map((id) => {
       {
         title: ["Install Nexus", "Установка Nexus"],
         text: platform.install,
+        ...(id === "ios" && { points: iosSigningSteps }),
+
         links: [
           {
             label: ["Choose an installer", "Выбрать установщик"],

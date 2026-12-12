@@ -9,8 +9,10 @@ import {
 import { features, localize, pageUrl, type Language } from "../data/site";
 interface Props {
   lang: Language;
+  headingLevel?: 2 | 3;
 }
-const { lang } = Astro.props;
+const { lang, headingLevel = 3 } = Astro.props;
+const Heading = headingLevel === 2 ? "h2" : "h3";
 const ru = lang === "ru";
 const icons = {
   transfer: ArrowLeftRight,
@@ -66,12 +68,12 @@ const cards = features.filter(
           <span class="feature-icon">
             <Icon size={21} />
           </span>
-          <h3>{localize(item.name, lang)}</h3>
+          <Heading class="feature-title">{localize(item.name, lang)}</Heading>
           <p>{localize(item.summary, lang)}</p>
           <a
             class="inline-link"
             href={pageUrl(lang, `features/${item.slug}`)}
-            aria-label={`${ru ? "Подробнее" : "Explore"} · ${localize(item.name, lang)}`}
+            aria-label={`${ru ? "Подробнее" : "Explore feature"} · ${localize(item.name, lang)}`}
           >
             {ru ? "Подробнее" : "Explore feature"}{" "}
             <ArrowUpRight size={16} aria-hidden="true" />
@@ -111,7 +113,7 @@ const cards = features.filter(
   .feature-card > div:first-child {
     min-width: 0;
   }
-  .feature-card h3 {
+  .feature-title {
     margin-top: 0.85rem;
     font-size: clamp(1.45rem, 2.6vw, 2.05rem);
   }
