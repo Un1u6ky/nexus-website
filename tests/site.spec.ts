@@ -106,12 +106,24 @@ test("language switch keeps the route and theme persists", async ({ page }) => {
   await expect(page.locator("html")).not.toHaveAttribute("data-theme");
 });
 
-test("theme follows system by default", async ({ page }) => {
-  await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
-  await page.goto("/");
-  await expect(page.locator("body")).toHaveCSS("color", "rgb(245, 245, 255)");
-  await page.emulateMedia({ colorScheme: "light" });
-  await expect(page.locator("body")).toHaveCSS("color", "rgb(24, 24, 46)");
+test("theme follows system by default", async ({ browser, baseURL }) => {
+  for (const [colorScheme, color] of [
+    ["dark", "rgb(245, 245, 255)"],
+    ["light", "rgb(24, 24, 46)"],
+  ] as const) {
+    const page = await browser.newPage({
+      baseURL,
+      colorScheme,
+      reducedMotion: "reduce",
+    });
+    try {
+      await page.goto("/");
+      await expect(page.locator("body")).toHaveCSS("color", color);
+      await expect(page.locator("html")).not.toHaveAttribute("data-theme");
+    } finally {
+      await page.close();
+    }
+  }
 });
 
 test("installer selection on Android, manual choice and architecture", async ({
