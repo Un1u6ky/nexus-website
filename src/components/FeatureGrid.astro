@@ -1,0 +1,194 @@
+---
+import {
+  ArrowUpRight,
+  ArrowLeftRight,
+  Monitor,
+  Camera,
+  MousePointer2,
+} from "@lucide/astro";
+import { features, localize, pageUrl, type Language } from "../data/site";
+interface Props {
+  lang: Language;
+}
+const { lang } = Astro.props;
+const ru = lang === "ru";
+const icons = {
+  transfer: ArrowLeftRight,
+  screen: Monitor,
+  camera: Camera,
+  controls: MousePointer2,
+};
+const illustrations = {
+  transfer: {
+    file: "macos-share",
+    width: 950,
+    height: 668,
+    alt: ru
+      ? "Раздел передачи файлов Nexus на Mac"
+      : "Nexus file sharing on a Mac",
+  },
+  screen: {
+    file: "windows-devices",
+    width: 920,
+    height: 647,
+    alt: ru
+      ? "Список устройств Nexus на Windows"
+      : "Nexus device list on Windows",
+  },
+  camera: {
+    file: "macos-phone",
+    width: 800,
+    height: 563,
+    alt: ru
+      ? "Раздел камеры телефона в Nexus на Mac"
+      : "Nexus phone camera section on a Mac",
+  },
+  controls: {
+    file: "linux-devices",
+    width: 850,
+    height: 598,
+    alt: ru ? "Список устройств Nexus на Linux" : "Nexus device list on Linux",
+  },
+};
+const cards = features.filter(
+  (feature) => feature.visual && feature.slug !== "clipboard-sync",
+);
+---
+
+<div class="bento">
+  {cards.map((item) => {
+    const visual = item.visual!;
+    const Icon = icons[visual];
+    const image = illustrations[visual];
+    return (
+      <article class:list={["feature-card", visual]}>
+        <div>
+          <span class="feature-icon">
+            <Icon size={21} />
+          </span>
+          <h3>{localize(item.name, lang)}</h3>
+          <p>{localize(item.summary, lang)}</p>
+          <a
+            class="inline-link"
+            href={pageUrl(lang, `features/${item.slug}`)}
+            aria-label={`${ru ? "Подробнее" : "Explore"} · ${localize(item.name, lang)}`}
+          >
+            {ru ? "Подробнее" : "Explore feature"}{" "}
+            <ArrowUpRight size={16} aria-hidden="true" />
+          </a>
+        </div>
+        <div class="feature-media">
+          <img
+            src={`/media/${image.file}.webp`}
+            width={image.width}
+            height={image.height}
+            alt={image.alt}
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
+      </article>
+    );
+  })}
+</div>
+<style>
+  .bento {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 1rem;
+  }
+  .feature-card {
+    --card-padding: clamp(20px, 3vw, 34px);
+    overflow: hidden;
+    min-height: 350px;
+    grid-column: span 5;
+    border-radius: var(--radius);
+    padding: var(--card-padding);
+    display: grid;
+    grid-template-rows: auto minmax(140px, 1fr);
+    gap: 1.05rem;
+  }
+  .feature-card > div:first-child {
+    min-width: 0;
+  }
+  .feature-card h3 {
+    margin-top: 0.85rem;
+    font-size: clamp(1.45rem, 2.6vw, 2.05rem);
+  }
+  .feature-card p {
+    margin: 0.55rem 0 0.9rem;
+    color: var(--muted);
+  }
+  .feature-card.transfer,
+  .feature-card.controls {
+    grid-column: span 7;
+  }
+  .feature-card.transfer {
+    background: var(--tint);
+  }
+  .feature-card.screen {
+    background: var(--blue);
+  }
+  .feature-card.camera {
+    background: var(--peach);
+  }
+  .feature-card.controls {
+    background: var(--mint);
+  }
+  .feature-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 43px;
+    height: 43px;
+    border-radius: 11px;
+    background: var(--surface);
+    color: var(--brand);
+  }
+  .feature-media {
+    position: relative;
+    min-width: 0;
+    margin-right: calc(-1 * var(--card-padding));
+    margin-bottom: calc(-1 * var(--card-padding));
+    overflow: hidden;
+  }
+  .feature-media img {
+    width: min(94%, 490px);
+    height: auto;
+    position: absolute;
+    top: 0.25rem;
+    right: -9%;
+    border-radius: 12px;
+    box-shadow: 0 12px 40px #12132b42;
+  }
+  @media (min-width: 1020px) {
+    .feature-card.transfer,
+    .feature-card.controls {
+      grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
+      grid-template-rows: 1fr;
+    }
+    .transfer .feature-media img,
+    .controls .feature-media img {
+      width: 110%;
+      max-width: none;
+      top: 21%;
+      right: -18%;
+    }
+  }
+  @media (max-width: 840px) {
+    .feature-card,
+    .feature-card.transfer,
+    .feature-card.controls {
+      grid-column: span 6;
+    }
+  }
+  @media (max-width: 610px) {
+    .feature-card,
+    .feature-card.transfer,
+    .feature-card.controls {
+      grid-column: span 12;
+    }
+    .feature-media img {
+      width: min(95%, 370px);
+    }
+  }
+</style>

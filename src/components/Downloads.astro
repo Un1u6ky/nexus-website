@@ -1,0 +1,300 @@
+---
+import { ArrowDownToLine, ArrowUpRight, CircleAlert } from "@lucide/astro";
+import Site from "../layouts/Site.astro";
+import PlatformIcon from "./PlatformIcon.astro";
+import {
+  getBuildRelease,
+  latestReleasePage,
+  platformIds,
+  releasesPage,
+} from "../lib/release";
+import { localize, pageUrl, platforms, type Language } from "../data/site";
+interface Props {
+  lang: Language;
+}
+const { lang } = Astro.props;
+const ru = lang === "ru";
+const release = await getBuildRelease();
+const title = ru ? "Скачать Nexus" : "Download Nexus";
+const description = ru
+  ? "Выберите систему и скачайте установщик Nexus напрямую из GitHub Releases."
+  : "Choose your platform and download a Nexus installer directly from GitHub Releases.";
+const date = release
+  ? new Intl.DateTimeFormat(lang, {
+      dateStyle: "long",
+      timeZone: "UTC",
+    }).format(new Date(release.date))
+  : "";
+const fileSize = (bytes: number) =>
+  `${new Intl.NumberFormat(lang, { maximumFractionDigits: 1 }).format(bytes / 1024 / 1024)} ${ru ? "МиБ" : "MiB"}`;
+const architecture = (arch: string) =>
+  arch === "Universal" ? (ru ? "Универсальная" : "Universal") : arch;
+---
+
+<Site {lang} slug="download" {title} {description}>
+  <header class="shell page-head">
+    <h1>{title}</h1>
+    <p class="lead">{description}</p>
+    <div class="action-row">
+      {release && (
+        <span class="pill">
+          {release.tag} · {date}
+        </span>
+      )}
+      <a class="inline-link" href={releasesPage}>
+        {ru ? "Все релизы" : "View all releases"} <ArrowUpRight size={17} />
+      </a>
+      {release?.checksums && (
+        <a class="inline-link" href={release.checksums}>
+          SHA256SUMS <ArrowUpRight size={17} />
+        </a>
+      )}
+    </div>
+    {(!release || !release.current) && (
+      <div class="card callout release-notice">
+        <CircleAlert size={20} />
+        <p>
+          {release
+            ? ru
+              ? "GitHub не подтвердил актуальность каталога. Ниже сохранённый выпуск."
+              : "GitHub could not confirm the current catalog. The saved release is shown below."
+            : ru
+              ? "Каталог недоступен. Скачайте Nexus со страницы релизов GitHub."
+              : "The catalog is unavailable. Download Nexus from GitHub Releases."}{" "}
+          <a href={latestReleasePage}>
+            {ru ? "Проверить последний релиз" : "Check the latest release"}
+          </a>
+          .
+        </p>
+      </div>
+    )}
+  </header>
+  <div class="shell page-tail">
+    <nav
+      class="download-nav"
+      aria-label={ru ? "Выбор платформы" : "Choose your platform"}
+    >
+      {platformIds.map((id) => (
+        <a href={`#${id}`} data-platform-link={id}>
+          <PlatformIcon platform={id} size={19} />
+          {platforms[id].name}
+        </a>
+      ))}
+    </nav>
+    <div class="releases">
+      {platformIds.map((id) => {
+        const platform = platforms[id];
+        const files =
+          release?.installers.filter((asset) => asset.platform === id) ?? [];
+        const arches = [
+          ...new Set(files.map((file) => file.arch).filter(Boolean)),
+        ];
+        return (
+          <section
+            class="card platform-release"
+            id={id}
+            aria-labelledby={`${id}-heading`}
+          >
+            <div class="platform-head">
+              <div class="platform-label">
+                <PlatformIcon platform={id} size={28} />
+                <h2 id={`${id}-heading`}>{platform.name}</h2>
+              </div>
+              <span class="pill" data-recommended={id} hidden>
+                {ru ? "Ваша платформа" : "Your platform"}
+              </span>
+            </div>
+            <p class="muted">{localize(platform.requirement, lang)}</p>
+            <p>{localize(platform.install, lang)}</p>
+            <a class="inline-link" href={pageUrl(lang, `docs/${id}`)}>
+              {ru
+                ? "Инструкция и системные требования"
+                : "Installation and system requirements"}{" "}
+              <ArrowUpRight size={16} />
+            </a>
+            {arches.length > 1 && (
+              <label class="arch-filter" hidden>
+                {ru ? "Архитектура" : "Architecture"}
+                <select data-architecture>
+                  <option value="">
+                    {ru ? "Все варианты" : "All variants"}
+                  </option>
+                  {arches.map((arch) => (
+                    <option value={arch}>{architecture(arch)}</option>
+                  ))}
+                </select>
+              </label>
+            )}
+            {files.length ? (
+              <ul class="installer-list">
+                {files.map((file) => (
+                  <li data-arch={file.arch}>
+                    <div>
+                      <a class="file-link" href={file.url}>
+                        <ArrowDownToLine size={18} aria-hidden="true" />
+                        {file.name}
+                      </a>
+                      <p class="file-meta">
+                        {[
+                          file.format,
+                          architecture(file.arch) ||
+                            (ru
+                              ? "Архитектура не указана"
+                              : "Architecture not listed"),
+                          release?.tag,
+                          fileSize(file.size),
+                        ].join(" · ")}
+                      </p>
+                    </div>
+                    {file.sha256 && (
+                      <details>
+                        <summary>SHA-256</summary>
+                        <code>{file.sha256}</code>
+                      </details>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p class="unavailable">
+                {ru
+                  ? "Для этой платформы в каталоге нет установщика."
+                  : "This catalog has no installer for this platform."}{" "}
+                <a href={releasesPage}>
+                  {ru ? "Открыть архив релизов" : "Browse the release archive"}
+                </a>
+                .
+              </p>
+            )}
+          </section>
+        );
+      })}
+    </div>
+  </div>
+</Site>
+<script is:inline type="module" src="/scripts/downloads.js"></script>
+<style>
+  .download-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    margin-bottom: 1.25rem;
+  }
+  .download-nav a {
+    display: inline-flex;
+    gap: 0.4rem;
+    align-items: center;
+    padding: 0.62rem 0.8rem;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    text-decoration: none;
+    border-radius: 10px;
+    font-weight: 640;
+  }
+  .download-nav a:hover,
+  .download-nav a.detected {
+    background: var(--soft);
+    border-color: var(--brand);
+    color: var(--brand);
+  }
+  .releases {
+    display: grid;
+    gap: 1rem;
+  }
+  .platform-release {
+    padding: clamp(16px, 3vw, 32px);
+  }
+  .platform-release:target,
+  .platform-release.detected {
+    border-color: var(--brand);
+  }
+  .platform-head,
+  .platform-label,
+  .release-notice {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    flex-wrap: wrap;
+  }
+  .platform-label h2 {
+    font-size: clamp(1.45rem, 3vw, 2.2rem);
+  }
+  .platform-label :global(svg),
+  .release-notice :global(svg) {
+    color: var(--brand);
+    flex-shrink: 0;
+  }
+  .platform-head {
+    justify-content: space-between;
+  }
+  .platform-release > p {
+    max-width: 77ch;
+  }
+  .arch-filter {
+    display: flex;
+    gap: 0.55rem;
+    align-items: center;
+    width: fit-content;
+    color: var(--muted);
+    font-size: 0.88rem;
+  }
+  .arch-filter select {
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    padding: 0.5rem;
+  }
+  .installer-list {
+    list-style: none;
+    margin-bottom: 0;
+    padding: 0;
+  }
+  .installer-list li {
+    padding: 0.8rem 0;
+    border-top: 1px solid var(--line);
+    display: grid;
+    gap: 0.45rem;
+  }
+  .installer-list li:last-child {
+    padding-bottom: 0;
+  }
+  .file-link {
+    display: inline-flex;
+    align-items: center;
+    overflow-wrap: anywhere;
+    gap: 0.5rem;
+    font-weight: 700;
+  }
+  .file-link :global(svg) {
+    flex-shrink: 0;
+  }
+  .file-meta {
+    font-size: 0.83rem;
+    color: var(--muted);
+    margin-left: 1.65rem;
+  }
+  .installer-list details {
+    font-size: 0.82rem;
+    margin-left: 1.65rem;
+  }
+  .installer-list summary {
+    cursor: pointer;
+    color: var(--brand);
+    width: fit-content;
+  }
+  .installer-list code {
+    display: block;
+    overflow-wrap: anywhere;
+    margin-top: 0.3rem;
+  }
+  .release-notice {
+    flex-wrap: nowrap;
+  }
+  .unavailable {
+    background: var(--soft);
+    padding: 0.85rem;
+    border-radius: 10px;
+  }
+</style>

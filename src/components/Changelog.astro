@@ -1,0 +1,90 @@
+---
+import { ArrowUpRight } from "@lucide/astro";
+import Site from "../layouts/Site.astro";
+import { getBuildRelease, releasesPage } from "../lib/release";
+import { renderNotes } from "../lib/notes";
+import { pageUrl, sourceFile, type Language } from "../data/site";
+interface Props {
+  lang: Language;
+}
+const { lang } = Astro.props;
+const ru = lang === "ru";
+const title = ru ? "История версий Nexus" : "Nexus changelog";
+const description = ru
+  ? "Заметки к стабильным релизам и ссылки на предыдущие версии Nexus."
+  : "Stable release notes and links to previous Nexus versions.";
+const release = await getBuildRelease();
+const notes = release ? renderNotes(release.notes, lang) : "";
+const date = release
+  ? new Intl.DateTimeFormat(lang, {
+      dateStyle: "long",
+      timeZone: "UTC",
+    }).format(new Date(release.date))
+  : "";
+---
+
+<Site {lang} slug="changelog" {title} {description}>
+  <header class="shell page-head">
+    <h1>{title}</h1>
+    <p class="lead">{description}</p>
+  </header>
+  <div class="shell page-tail">
+    <div class="article">
+      {release && (
+        <section class="card">
+          <div class="action-row">
+            <h2>Nexus {release.tag.replace(/^v/, "")}</h2>
+            <time class="pill" datetime={release.date}>
+              {date}
+            </time>
+          </div>
+          {!release.current && (
+            <p>
+              {ru ? "Показан сохранённый релиз." : "Showing the saved release."}
+            </p>
+          )}
+          {notes && <div class="release-notes" set:html={notes} />}
+          <div class="article-links">
+            <a class="inline-link" href={release.url}>
+              {ru ? "Релиз на GitHub" : "Release on GitHub"}{" "}
+              <ArrowUpRight size={16} />
+            </a>
+            <a class="inline-link" href={pageUrl(lang, "download")}>
+              {ru ? "Установщики" : "Installers"} <ArrowUpRight size={16} />
+            </a>
+          </div>
+        </section>
+      )}
+      <section class="card">
+        <h2>{ru ? "Архив версий" : "Release archive"}</h2>
+        <p>
+          {ru
+            ? "Заметки, файлы и даты всех опубликованных версий доступны на GitHub."
+            : "GitHub lists the notes, files and dates for all published releases."}
+        </p>
+        <div class="article-links">
+          <a href={releasesPage}>
+            {ru ? "Все релизы GitHub" : "All GitHub releases"}
+          </a>
+          <a href={sourceFile("CHANGELOG.md")}>
+            {ru ? "История изменений проекта" : "Project change history"}
+          </a>
+        </div>
+      </section>
+    </div>
+  </div>
+</Site>
+<style>
+  .release-notes :global(ul),
+  .release-notes :global(ol) {
+    padding-left: 1.4rem;
+  }
+  .release-notes :global(h1),
+  .release-notes :global(h2),
+  .release-notes :global(h3) {
+    font-size: 1.2rem;
+  }
+  .release-notes :global(pre) {
+    overflow-x: auto;
+  }
+</style>

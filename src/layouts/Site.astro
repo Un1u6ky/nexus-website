@@ -1,0 +1,250 @@
+---
+import { ArrowDownToLine, CodeXml, Menu, Monitor } from "@lucide/astro";
+import "@fontsource-variable/inter";
+import "../styles/site.css";
+import Footer from "../components/Footer.astro";
+import { links, pageUrl, type Language } from "../data/site";
+
+interface Props {
+  lang: Language;
+  slug?: string;
+  title: string;
+  description: string;
+  noindex?: boolean;
+  image?: string;
+  version?: string;
+}
+const {
+  lang,
+  slug = "",
+  title,
+  description,
+  noindex = false,
+  image = "home",
+  version,
+} = Astro.props;
+const ru = lang === "ru";
+const home = pageUrl(lang);
+const url = (path: string) =>
+  Astro.site ? new URL(path, Astro.site).href : undefined;
+const canonical = noindex ? undefined : url(pageUrl(lang, slug));
+const alternate = ru ? "en" : "ru";
+const alternatePath = pageUrl(alternate, slug);
+const shareImage = url(`/media/og-${image}-${lang}.png`);
+const nav = [
+  ["features", ru ? "Возможности" : "Features"],
+  ["download", ru ? "Загрузка" : "Download"],
+  ["docs", ru ? "Инструкции" : "Documentation"],
+  ["changelog", ru ? "История версий" : "Changelog"],
+] as const;
+const breadcrumb = slug.startsWith("docs/")
+  ? "docs"
+  : slug.startsWith("features/")
+    ? "features"
+    : "";
+const breadcrumbName = nav.find(([path]) => path === breadcrumb)?.[1];
+const indexedData =
+  slug === ""
+    ? [
+        { "@type": "WebSite", name: "Nexus", url: url(home), inLanguage: lang },
+        {
+          "@type": "SoftwareApplication",
+          name: "Nexus",
+          description,
+          url: canonical,
+          operatingSystem: "macOS, Windows, Linux, Android, iOS",
+          applicationCategory: "UtilitiesApplication",
+          softwareVersion: version,
+          downloadUrl: url(pageUrl(lang, "download")),
+          license: "https://spdx.org/licenses/GPL-3.0-or-later.html",
+          offers: { "@type": "Offer", price: 0, priceCurrency: "USD" },
+        },
+      ]
+    : [
+        {
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            {
+              "@type": "ListItem",
+              position: 1,
+              name: "Nexus",
+              item: url(home),
+            },
+            ...(breadcrumb
+              ? [
+                  {
+                    "@type": "ListItem",
+                    position: 2,
+                    name: breadcrumbName,
+                    item: url(pageUrl(lang, breadcrumb)),
+                  },
+                ]
+              : []),
+            {
+              "@type": "ListItem",
+              position: breadcrumb ? 3 : 2,
+              name: title,
+              item: canonical,
+            },
+          ],
+        },
+      ];
+const verification = [
+  ["google-site-verification", import.meta.env.GOOGLE_SITE_VERIFICATION],
+  ["msvalidate.01", import.meta.env.BING_SITE_VERIFICATION],
+  ["yandex-verification", import.meta.env.YANDEX_SITE_VERIFICATION],
+];
+const preventIndex =
+  noindex ||
+  (process.env.CF_PAGES_BRANCH && process.env.CF_PAGES_BRANCH !== "main");
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="color-scheme" content="light dark" />
+    <title>{title} — Nexus</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    {preventIndex && <meta name="robots" content="noindex, nofollow" />}
+    {canonical && (
+      <>
+        <link rel="canonical" href={canonical} />
+        <link rel="alternate" hreflang="en" href={url(pageUrl("en", slug))} />
+        <link rel="alternate" hreflang="ru" href={url(pageUrl("ru", slug))} />
+        <link
+          rel="alternate"
+          hreflang="x-default"
+          href={url(pageUrl("en", slug))}
+        />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="Nexus" />
+        <meta property="og:title" content={title} />
+        <meta property="og:description" content={description} />
+        <meta property="og:url" content={canonical} />
+        <meta property="og:locale" content={ru ? "ru_RU" : "en_US"} />
+        <meta property="og:locale:alternate" content={ru ? "en_US" : "ru_RU"} />
+        <meta property="og:image" content={shareImage} />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:alt" content={title} />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content={title} />
+        <meta name="twitter:description" content={description} />
+        <meta name="twitter:image" content={shareImage} />
+        <script
+          type="application/ld+json"
+          set:html={JSON.stringify({
+            "@context": "https://schema.org",
+            "@graph": indexedData,
+          }).replaceAll("<", "\\u003c")}
+        />
+      </>
+    )}
+    {slug === "" &&
+      verification.map(
+        ([name, value]) => value && <meta name={name} content={value} />,
+      )}
+    <script is:inline src="/scripts/theme-init.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">
+      {ru ? "К содержанию" : "Skip to content"}
+    </a>
+    <header class="site-header">
+      <div class="shell header-inner">
+        <a class="brand" href={home}>
+          <img src="/favicon.svg" width="32" height="32" alt="" />
+          Nexus
+        </a>
+        <nav
+          class="desktop-nav"
+          aria-label={ru ? "Основная навигация" : "Main navigation"}
+        >
+          {nav.map(([path, label]) => (
+            <a
+              href={pageUrl(lang, path)}
+              aria-current={slug === path ? "page" : undefined}
+            >
+              {label}
+            </a>
+          ))}
+        </nav>
+        <div class="header-actions">
+          <a
+            class="icon-button github-link"
+            href={links.repository}
+            aria-label="GitHub"
+            title="GitHub"
+          >
+            <CodeXml size={19} />
+          </a>
+          <a
+            class="locale"
+            href={alternatePath}
+            hreflang={alternate}
+            lang={alternate}
+            aria-label={ru ? "English" : "Русский"}
+            data-language={alternate}
+          >
+            {ru ? "EN" : "RU"}
+          </a>
+          <div class="theme icon-button" data-theme-control hidden>
+            <Monitor size={18} />
+            <select aria-label={ru ? "Тема" : "Theme"} data-theme-select>
+              <option value="system">{ru ? "Системная" : "System"}</option>
+              <option value="light">{ru ? "Светлая" : "Light"}</option>
+              <option value="dark">{ru ? "Тёмная" : "Dark"}</option>
+            </select>
+          </div>
+          <a
+            class="button button-small header-download"
+            href={pageUrl(lang, "download")}
+          >
+            <ArrowDownToLine size={16} />
+            {ru ? "Скачать" : "Get Nexus"}
+          </a>
+          <details class="mobile-nav">
+            <summary aria-label={ru ? "Меню" : "Menu"} class="icon-button">
+              <Menu size={22} />
+            </summary>
+            <nav aria-label={ru ? "Основная навигация" : "Main navigation"}>
+              {nav.map(([path, label]) => (
+                <a
+                  href={pageUrl(lang, path)}
+                  aria-current={slug === path ? "page" : undefined}
+                >
+                  {label}
+                </a>
+              ))}
+              <a href={links.repository}>GitHub</a>
+            </nav>
+          </details>
+        </div>
+      </div>
+    </header>
+    <main id="main" tabindex="-1">
+      {slug && !noindex && (
+        <nav
+          class="shell breadcrumbs"
+          aria-label={ru ? "Путь к странице" : "Breadcrumb"}
+        >
+          <a href={home}>Nexus</a>
+          {breadcrumb && (
+            <>
+              <span aria-hidden="true">/</span>
+              <a href={pageUrl(lang, breadcrumb)}>{breadcrumbName}</a>
+            </>
+          )}
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">{title}</span>
+        </nav>
+      )}
+      <slot />
+    </main>
+    <Footer lang={lang} />
+    <script is:inline type="module" src="/scripts/site.js"></script>
+  </body>
+</html>

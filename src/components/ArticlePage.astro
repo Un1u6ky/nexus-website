@@ -1,0 +1,88 @@
+---
+import { ArrowUpRight } from "@lucide/astro";
+import Site from "../layouts/Site.astro";
+import Compatibility from "./Compatibility.astro";
+import ArticleVisual from "./ArticleVisual.astro";
+import { features, localize, pageUrl, type Language } from "../data/site";
+import type { Action, Article } from "../data/pages";
+
+interface Props {
+  lang: Language;
+  article: Article;
+}
+const { lang, article } = Astro.props;
+const ru = lang === "ru";
+const feature = features.find(
+  (item) => item.slug && article.slug === `features/${item.slug}`,
+);
+const title = localize(article.title, lang);
+const description = localize(article.description, lang);
+const toLink = (action: Action) => {
+  if (/^(https:|mailto:)/.test(action.href)) return action.href;
+  const [slug, fragment] = action.href.split("#", 2);
+  return (
+    pageUrl(lang, slug.replace(/\/$/, "")) + (fragment ? `#${fragment}` : "")
+  );
+};
+---
+
+<Site
+  {lang}
+  slug={article.slug}
+  {title}
+  {description}
+  image={
+    feature?.visual ?? (feature?.category === "screen" ? "screen" : "home")
+  }
+>
+  <header class="shell page-head">
+    <h1>{title}</h1>
+    <p class="lead">{description}</p>
+  </header>
+  <div class="shell page-tail">
+    <ArticleVisual {lang} slug={article.slug} />
+    <div class="article">
+      {article.sections.map((section) => (
+        <section class="card">
+          <h2>{localize(section.title, lang)}</h2>
+          <p>{localize(section.text, lang)}</p>
+          {section.points && (
+            <ul>
+              {section.points.map((point) => (
+                <li>{localize(point, lang)}</li>
+              ))}
+            </ul>
+          )}
+          {section.links && (
+            <div class="article-links">
+              {section.links.map((action) => (
+                <a class="inline-link" href={toLink(action)}>
+                  {localize(action.label, lang)}{" "}
+                  <ArrowUpRight size={16} aria-hidden="true" />
+                </a>
+              ))}
+            </div>
+          )}
+        </section>
+      ))}
+      {article.links && (
+        <div class="article-links">
+          {article.links.map((action) => (
+            <a class="inline-link" href={toLink(action)}>
+              {localize(action.label, lang)}{" "}
+              <ArrowUpRight size={16} aria-hidden="true" />
+            </a>
+          ))}
+        </div>
+      )}
+    </div>
+    {feature && (
+      <section class="section-tight">
+        <div class="section-heading">
+          <h2>{ru ? "Совместимость" : "Platform compatibility"}</h2>
+        </div>
+        <Compatibility {lang} rows={[feature]} />
+      </section>
+    )}
+  </div>
+</Site>

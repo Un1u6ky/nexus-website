@@ -1,0 +1,21 @@
+---
+import Downloads from "./Downloads.astro";
+import Features from "./Features.astro";
+import Docs from "./Docs.astro";
+import Changelog from "./Changelog.astro";
+import ArticlePage from "./ArticlePage.astro";
+import { allArticles } from "../lib/routes";
+import type { Language } from "../data/site";
+interface Props {
+  lang: Language;
+  slug: string;
+}
+const { lang, slug } = Astro.props;
+const article = allArticles.find((item) => item.slug === slug);
+---
+
+{slug === "download" && <Downloads {lang} />}
+{slug === "features" && <Features {lang} />}
+{slug === "docs" && <Docs {lang} />}
+{slug === "changelog" && <Changelog {lang} />}
+{article && <ArticlePage {lang} {article} />}

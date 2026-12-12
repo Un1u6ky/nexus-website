@@ -1,0 +1,157 @@
+{
+  "id": 472270949,
+  "tag_name": "v1.2",
+  "draft": false,
+  "prerelease": false,
+  "published_at": "2026-12-07T12:34:33Z",
+  "body": "## Русский\n\n- **Телефон как тачпад и клавиатура.** На iPhone и Android откройте «Пульт», выберите доверенный Mac, Windows или Linux и нажмите «Сенсорная панель». Поддерживаются движение указателя, три кнопки мыши, прокрутка, щипок и ввод текста.\n- **Отзыв сопряжения.** При удалении доверенного устройства Nexus отзывает сопряжение и на второй стороне. Если устройство не в сети, оно получит отзыв при следующем подключении.\n- **Удаление Nexus из настроек.** На Mac, Windows и Linux можно удалить приложение и отдельно выбрать, удалять ли ключ устройства и список доверенных устройств.\n- **Поиск устройства.** Кнопка поиска сбрасывается, когда найденное устройство останавливает звук. Список устройств Windows обновляется без мерцания.\n- **Безопасность.** Усилена защита уведомлений и подтверждения сопряжения на Android, обновлена проверка подписи обновлений macOS и исправлена уязвимость в зависимости Rust.\n\n## English\n\n- **Use your phone as a trackpad and keyboard.** On iPhone or Android, open Remote, select a trusted Mac, Windows PC, or Linux PC, and tap Trackpad. Use it to move the pointer, click any of the three mouse buttons, scroll, pinch, and type.\n- **Revoke a pairing.** Removing a trusted device also revokes the pairing on the other device. If it is offline, it receives the revocation when it reconnects.\n- **Uninstall from Settings.** On Mac, Windows, and Linux, you can uninstall Nexus and choose whether to remove the device key and the trusted-device list.\n- **Find a device.** The Find button resets when the other device stops playing its sound. The Windows device list updates without flickering.\n- **Security.** This release hardens Android notifications and pairing approval, updates macOS update signature verification, and fixes a vulnerability in a Rust dependency.\n\n## Установщики / Downloads\n\n| Платформа / Platform | Файлы / Files |\n| --- | --- |\n| macOS Apple silicon | `Nexus-1.2.dmg`, `Nexus-1.2.pkg` |\n| macOS Intel | `Nexus-1.2-Intel.dmg`, `Nexus-1.2-Intel.pkg` |\n| Windows x64 | `Nexus-1.2.0-Setup.exe`, `Nexus-1.2.0-Portable.exe` |\n| iOS | `Nexus-1.2.ipa` для самостоятельной подписи / for self-signing |\n| Android | `Nexus-1.2.apk` |\n| Ubuntu 24.04 x86-64 | `nexus_1.2.0-1_amd64.deb` |\n| Fedora 45 x86-64 | `nexus-1.2.0-1.x86_64.rpm` |\n| Arch Linux x86-64 | `nexus-1.2.0-1-x86_64.pkg.tar.zst` |\n| Linux x86-64 | `Nexus-1.2-x86_64.AppImage` |\n\nКонтрольные суммы находятся в `SHA256SUMS`. Файлы `latest.json` и `latest.json.sig` используются для обновлений в Nexus.\n\nChecksums are in `SHA256SUMS`. Nexus uses `latest.json` and `latest.json.sig` for updates.\n",
+  "assets": [
+    {
+      "name": "latest.json",
+      "state": "uploaded",
+      "size": 4808,
+      "browser_download_url": "https://github.com/Un1u6ky/nexus/releases/download/v1.2/latest.json",
+      "digest": "sha256:186cda8093e783384db9ca77dba23880daae10c52a05fa5e778be79df5df70c4"
+    },
+    {
+      "name": "latest.json.sig",
+      "state": "uploaded",
+      "size": 89,
+      "browser_download_url": "https://github.com/Un1u6ky/nexus/releases/download/v1.2/latest.json.sig",
+      "digest": "sha256:d783e66de997cf78d7f42f6858bc2625dbbc5f3f38b0045ca03e4d62515df704"
+    },
+    {
+      "name": "Nexus-1.2-Intel.dmg",
+      "state": "uploaded",
+      "size": 7491501,
+      "browser_download_url": "https://github.com/Un1u6ky/nexus/releases/download/v1.2/Nexus-1.2-Intel.dmg",
+      "digest": "sha256:d5d38fb8034b73461bdd2ccde26e36a63138cec04661ec4dc2da77c6fe8ab50d"
+    },
+    {
+      "name": "Nexus-1.2-Intel.pkg",
+      "state": "uploaded",
+      "size": 6828119,
+      "browser_download_url": "https://github.com/Un1u6ky/nexus/releases/download/v1.2/Nexus-1.2-Intel.pkg",
+      "digest": "sha256:f34ae58ed4d484fea38758724ede0049fbaf28a7f1318399401fcc0f46924e9b"
+    },
+    {
+      "name": "Nexus-1.2-x86_64.AppImage",
+      "state": "uploaded",
+      "size": 75606520,
+      "browser_download_url": "https://github.com/Un1u6ky/nexus/releases/download/v1.2/Nexus-1.2-x86_64.AppImage",
+      "digest": "sha256:b1cf350fd74fc376df5598204e202a9cb632b9e47d1903d5d549cbe5654c75bc"
+    },
+    {
+      "name": "nexus-1.2.0-1-x86_64.pkg.tar.zst",
+      "state": "uploaded",
+      "size": 8721732,
+      "browser_download_url": "https://github.com/Un1u6ky/nexus/releases/download/v1.2/nexus-1.2.0-1-x86_64.pkg.tar.zst",
+      "digest": "sha256:4f80b7abd961f0d997f552c4bc911c06e76d599956eb6b8d9262e790767eab50"
+    },
+    {
+      "name": "nexus-1.2.0-1.x86_64.rpm",
+      "state": "uploaded",
+      "size": 9153935,
+      "browser_download_url": "https://github.com/Un1u6ky/nexus/releases/download/v1.2/nexus-1.2.0-1.x86_64.rpm",
+      "digest": "sha256:09c2a235b4bb0e0aab39cd6035db1db02c94be6f6b4246a73729269d1e5639ab"
+    },
+    {
+      "name": "Nexus-1.2.0-Portable.exe",
+      "state": "uploaded",
+      "size": 136585338,
+      "browser_download_url": "https://github.com/Un1u6ky/nexus/releases/download/v1.2/Nexus-1.2.0-Portable.exe",
+      "digest": "sha256:12cbff9ab859050bdd0ad72df30bd3ea7ce1027beecaa995fa5c82c9a7a582dd"
+    },
+    {
+      "name": "Nexus-1.2.0-Setup.exe",
+      "state": "uploaded",
+      "size": 129952888,
+      "browser_download_url": "https://github.com/Un1u6ky/nexus/releases/download/v1.2/Nexus-1.2.0-Setup.exe",
+      "digest": "sha256:be8693d3c3685f8908f72b8521c3adbbe3d5dbd0e7bdbc6a9e979bfbaa05436a"
+    },
+    {
+      "name": "Nexus-1.2.apk",
+      "state": "uploaded",
+      "size": 7206955,
+      "browser_download_url": "https://github.com/Un1u6ky/nexus/releases/download/v1.2/Nexus-1.2.apk",
+      "digest": "sha256:9442c3b08a90c28be74bd71017d0f40c5908153fa7b8e6b11e00d0a1a0518f1e"
+    },
+    {
+      "name": "Nexus-1.2.dmg",
+      "state": "uploaded",
+      "size": 6032927,
+      "browser_download_url": "https://github.com/Un1u6ky/nexus/releases/download/v1.2/Nexus-1.2.dmg",
+      "digest": "sha256:c6480407c0bec68edcb737dd4f9411b51bc3f17f8c77d7e897cee99345ba0443"
+    },
+    {
+      "name": "Nexus-1.2.ipa",
+      "state": "uploaded",
+      "size": 6041704,
+      "browser_download_url": "https://github.com/Un1u6ky/nexus/releases/download/v1.2/Nexus-1.2.ipa",
+      "digest": "sha256:b864957f9dc36a8930648ad6c374f493a3eebea68a9c02805ef29a04699f7dd8"
+    },
+    {
+      "name": "Nexus-1.2.pkg",
+      "state": "uploaded",
+      "size": 6421434,
+      "browser_download_url": "https://github.com/Un1u6ky/nexus/releases/download/v1.2/Nexus-1.2.pkg",
+      "digest": "sha256:f28e741b0127edaa53635234020a41713aeeb926cc2fcd85a471320873531a83"
+    },
+    {
+      "name": "nexus_1.2.0-1_amd64.deb",
+      "state": "uploaded",
+      "size": 8995414,
+      "browser_download_url": "https://github.com/Un1u6ky/nexus/releases/download/v1.2/nexus_1.2.0-1_amd64.deb",
+      "digest": "sha256:e15baf29cdd2ba37eef21c06814acf4a2439f6ff621fb6f7ad1d653854da6650"
+    },
+    {
+      "name": "SHA256SUMS",
+      "state": "uploaded",
+      "size": 1796,
+      "browser_download_url": "https://github.com/Un1u6ky/nexus/releases/download/v1.2/SHA256SUMS",
+      "digest": "sha256:56a99be3ca0b507da4b3c2ba06cc7bbcb25f619f788930ad9e47ae0884173af8"
+    },
+    {
+      "name": "THIRD-PARTY-LICENSES-android.txt",
+      "state": "uploaded",
+      "size": 345533,
+      "browser_download_url": "https://github.com/Un1u6ky/nexus/releases/download/v1.2/THIRD-PARTY-LICENSES-android.txt",
+      "digest": "sha256:2ed52ee061cb9abf124863ad925d28f482d334bee9210a708069289e76e70aae"
+    },
+    {
+      "name": "THIRD-PARTY-LICENSES-ios.txt",
+      "state": "uploaded",
+      "size": 327904,
+      "browser_download_url": "https://github.com/Un1u6ky/nexus/releases/download/v1.2/THIRD-PARTY-LICENSES-ios.txt",
+      "digest": "sha256:d304d87f7dfa89f78fe7efa3c32e137932e0c46dbb920c47a2ead45d7479da11"
+    },
+    {
+      "name": "THIRD-PARTY-LICENSES-linux-appimage.txt",
+      "state": "uploaded",
+      "size": 3073406,
+      "browser_download_url": "https://github.com/Un1u6ky/nexus/releases/download/v1.2/THIRD-PARTY-LICENSES-linux-appimage.txt",
+      "digest": "sha256:a7d7d9d59b3ae428b31aa140798682a04bcf5bcfff430f286b72565dfb69058f"
+    },
+    {
+      "name": "THIRD-PARTY-LICENSES-linux.txt",
+      "state": "uploaded",
+      "size": 327952,
+      "browser_download_url": "https://github.com/Un1u6ky/nexus/releases/download/v1.2/THIRD-PARTY-LICENSES-linux.txt",
+      "digest": "sha256:b0d48f36f65182e5db75200aca420e68e1bda1a484f03d3572f6f4f535dc0c26"
+    },
+    {
+      "name": "THIRD-PARTY-LICENSES-macos.txt",
+      "state": "uploaded",
+      "size": 348054,
+      "browser_download_url": "https://github.com/Un1u6ky/nexus/releases/download/v1.2/THIRD-PARTY-LICENSES-macos.txt",
+      "digest": "sha256:650dc05b762d33ea38622c789d1989a5e7b03c279f2ff65117c1055b0900355b"
+    },
+    {
+      "name": "THIRD-PARTY-LICENSES-windows.txt",
+      "state": "uploaded",
+      "size": 1202884,
+      "browser_download_url": "https://github.com/Un1u6ky/nexus/releases/download/v1.2/THIRD-PARTY-LICENSES-windows.txt",
+      "digest": "sha256:bfd7165850362bc04f79d2d02746a9423bbf2cc16d63f010b489a14bb1120985"
+    }
+  ]
+}

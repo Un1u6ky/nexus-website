@@ -1,0 +1,208 @@
+---
+import {
+  ArrowRight,
+  Clipboard,
+  MonitorPlay,
+  MousePointer2,
+  Move,
+} from "@lucide/astro";
+import PlatformIcon from "./PlatformIcon.astro";
+import { localize, platforms, type Language, type Text } from "../data/site";
+import type { PlatformId } from "../lib/release";
+
+interface Props {
+  lang: Language;
+  slug: string;
+}
+const { lang, slug } = Astro.props;
+const images: Record<
+  string,
+  { src: string; width: number; height: number; caption: Text }
+> = {
+  "features/file-sharing": {
+    src: "macos-share",
+    width: 950,
+    height: 668,
+    caption: [
+      "Nexus file sharing on macOS",
+      "Передача файлов в Nexus на macOS",
+    ],
+  },
+  "features/phone-webcam": {
+    src: "macos-phone",
+    width: 800,
+    height: 563,
+    caption: [
+      "Phone media in Nexus on macOS",
+      "Раздел медиа телефона в Nexus на macOS",
+    ],
+  },
+  "docs/android": {
+    src: "android-media",
+    width: 420,
+    height: 934,
+    caption: [
+      "Media controls in Nexus on Android",
+      "Раздел медиа в Nexus на Android",
+    ],
+  },
+  "docs/ios": {
+    src: "ios-devices",
+    width: 440,
+    height: 957,
+    caption: [
+      "Paired devices in Nexus on iPhone",
+      "Сопряжённые устройства в Nexus на iPhone",
+    ],
+  },
+};
+const diagrams: Record<
+  string,
+  {
+    source: PlatformId;
+    target: PlatformId;
+    label: Text;
+    Icon: typeof Move;
+    caption: Text;
+  }
+> = {
+  "features/clipboard-sync": {
+    source: "windows",
+    target: "ios",
+    label: ["Copied text", "Скопированный текст"],
+    Icon: Clipboard,
+    caption: [
+      "Example: send clipboard text from Windows to iPhone.",
+      "Пример передачи текста из буфера Windows на iPhone.",
+    ],
+  },
+  "features/remote-desktop": {
+    source: "linux",
+    target: "windows",
+    label: ["Desktop session", "Сеанс рабочего стола"],
+    Icon: MonitorPlay,
+    caption: [
+      "Example: view a Linux desktop from a Windows PC.",
+      "Пример просмотра экрана Linux с компьютера Windows.",
+    ],
+  },
+  "features/second-display": {
+    source: "macos",
+    target: "android",
+    label: ["Virtual display", "Виртуальный монитор"],
+    Icon: MonitorPlay,
+    caption: [
+      "Example: extend your Mac desktop onto an Android phone.",
+      "Пример расширения рабочего стола Mac на Android.",
+    ],
+  },
+  "features/shared-keyboard-and-mouse": {
+    source: "windows",
+    target: "macos",
+    label: ["Mouse and keyboard", "Мышь и клавиатура"],
+    Icon: Move,
+    caption: [
+      "Example: move the pointer between Windows and Mac.",
+      "Пример перемещения курсора между Windows и Mac.",
+    ],
+  },
+  "features/phone-trackpad": {
+    source: "ios",
+    target: "linux",
+    label: ["Pointer input", "Управление курсором"],
+    Icon: MousePointer2,
+    caption: [
+      "Example: control a Linux desktop from your iPhone.",
+      "Пример управления компьютером Linux с iPhone.",
+    ],
+  },
+};
+const screenshot = images[slug];
+const diagram = diagrams[slug];
+---
+
+{screenshot && (
+  <figure class="evidence">
+    <img
+      src={`/media/${screenshot.src}.webp`}
+      width={screenshot.width}
+      height={screenshot.height}
+      alt={localize(screenshot.caption, lang)}
+      loading="lazy"
+      decoding="async"
+    />
+    <figcaption>{localize(screenshot.caption, lang)}</figcaption>
+  </figure>
+)}
+{diagram && (
+  <figure class="evidence diagram">
+    <div class="topology" aria-hidden="true">
+      <span>
+        <PlatformIcon platform={diagram.source} size={28} />
+        {platforms[diagram.source].name}
+      </span>
+      <div>
+        <diagram.Icon size={23} />
+        {localize(diagram.label, lang)}
+        <ArrowRight size={20} />
+      </div>
+      <span>
+        <PlatformIcon platform={diagram.target} size={28} />
+        {platforms[diagram.target].name}
+      </span>
+    </div>
+    <figcaption>{localize(diagram.caption, lang)}</figcaption>
+  </figure>
+)}
+<style>
+  .evidence {
+    margin: 0 0 1.2rem;
+    max-width: 68ch;
+    padding: 1rem;
+    text-align: center;
+    border-radius: var(--radius);
+    background: var(--tint);
+  }
+  .evidence img {
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 390px;
+    margin-inline: auto;
+    border-radius: 12px;
+    box-shadow: var(--depth);
+  }
+  figcaption {
+    margin-top: 0.75rem;
+    color: var(--muted);
+    font-size: 0.88rem;
+    line-height: 1.5;
+  }
+  .topology {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.55rem;
+    align-items: center;
+  }
+  .topology > * {
+    min-height: 84px;
+    border-radius: 12px;
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 0.4rem;
+    overflow-wrap: anywhere;
+    font-size: 0.81rem;
+    font-weight: 650;
+  }
+  .topology > span {
+    background: var(--surface);
+    padding: 0.5rem;
+  }
+  .topology :global(svg) {
+    color: var(--brand);
+  }
+  .topology > div {
+    color: var(--brand);
+  }
+</style>

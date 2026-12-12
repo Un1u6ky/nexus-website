@@ -1,0 +1,93 @@
+---
+import { ArrowRight } from "@lucide/astro";
+import Site from "../layouts/Site.astro";
+import Compatibility from "./Compatibility.astro";
+import FeatureGrid from "./FeatureGrid.astro";
+import { comparisons } from "../data/comparisons";
+import {
+  categories,
+  features,
+  localize,
+  pageUrl,
+  type Language,
+} from "../data/site";
+interface Props {
+  lang: Language;
+}
+const { lang } = Astro.props;
+const ru = lang === "ru";
+const title = ru ? "Возможности Nexus" : "Nexus features";
+const description = ru
+  ? "Делитесь файлами и буфером обмена, управляйте экраном и используйте камеру и микрофон телефона."
+  : "Share files and your clipboard, work across screens and use your phone’s camera, microphone and controls.";
+---
+
+<Site {lang} slug="features" {title} {description}>
+  <header class="shell page-head">
+    <h1>{title}</h1>
+    <p class="lead">{description}</p>
+    <a class="inline-link" href="#compatibility">
+      {ru
+        ? "Перейти к таблице совместимости"
+        : "Jump to platform compatibility"}{" "}
+      <ArrowRight size={17} />
+    </a>
+  </header>
+  <div class="shell page-tail">
+    <FeatureGrid {lang} />
+    {Object.entries(categories).map(([id, name]) => (
+      <section class="section-tight">
+        <div class="section-heading">
+          <h2>{localize(name, lang)}</h2>
+        </div>
+        <div class="grid">
+          {features
+            .filter((feature) => feature.category === id)
+            .map((feature) => (
+              <article class="card">
+                <h3>
+                  {feature.slug ? (
+                    <a href={pageUrl(lang, `features/${feature.slug}`)}>
+                      {localize(feature.name, lang)}
+                    </a>
+                  ) : (
+                    localize(feature.name, lang)
+                  )}
+                </h3>
+                <p class="muted">{localize(feature.summary, lang)}</p>
+                {!feature.slug && <p>{localize(feature.example, lang)}</p>}
+              </article>
+            ))}
+        </div>
+      </section>
+    ))}
+    <section class="section-tight" id="compatibility">
+      <div class="section-heading">
+        <h2>{ru ? "Совместимость" : "Platform compatibility"}</h2>
+        <p class="lead">
+          {ru
+            ? "Проверьте роль устройства и системные требования. Некоторые функции работают только в одном направлении."
+            : "Check the device’s role and system requirements. Some features work in one direction only."}
+        </p>
+      </div>
+      <Compatibility {lang} />
+    </section>
+    <section class="section-tight">
+      <div class="section-heading">
+        <h2>{ru ? "Сравнения" : "Compare your options"}</h2>
+      </div>
+      <div class="grid">
+        {comparisons.map((article) => (
+          <article class="card">
+            <h3>
+              <a href={pageUrl(lang, article.slug)}>
+                {localize(article.title, lang)}
+              </a>
+            </h3>
+            <p class="muted">{localize(article.description, lang)}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+  </div>
+</Site>

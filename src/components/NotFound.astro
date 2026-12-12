@@ -1,0 +1,29 @@
+---
+import Site from "../layouts/Site.astro";
+import { pageUrl, type Language } from "../data/site";
+interface Props {
+  lang: Language;
+}
+const { lang } = Astro.props;
+const ru = lang === "ru";
+const title = ru ? "Страница не найдена" : "Page not found";
+const description = ru
+  ? "Возможно, адрес изменился. Откройте главную или найдите установщик."
+  : "This address may have changed. Return home or find the installer you need.";
+---
+
+<Site {lang} slug="404" {title} {description} noindex>
+  <div class="shell page-head page-tail">
+    <span class="label">404</span>
+    <h1>{title}</h1>
+    <p class="lead">{description}</p>
+    <div class="action-row">
+      <a class="button" href={pageUrl(lang)}>
+        {ru ? "На главную" : "Back to home"}
+      </a>
+      <a class="button secondary" href={pageUrl(lang, "download")}>
+        {ru ? "Скачать Nexus" : "Download Nexus"}
+      </a>
+    </div>
+  </div>
+</Site>

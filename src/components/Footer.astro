@@ -1,26 +1,72 @@
 ---
+import { links, pageUrl, sourceFile, type Language } from "../data/site";
 interface Props {
-  lang: "en" | "ru";
+  lang: Language;
 }
-
 const { lang } = Astro.props;
-const sourceLabel = lang === "ru" ? "Исходный код сайта" : "Website source code";
+const ru = lang === "ru";
+const groups = [
+  {
+    title: ru ? "Продукт" : "Product",
+    items: [
+      [pageUrl(lang, "download"), ru ? "Скачать" : "Download"],
+      [pageUrl(lang, "features"), ru ? "Возможности" : "Features"],
+      [pageUrl(lang, "docs"), ru ? "Инструкции" : "Documentation"],
+      [pageUrl(lang, "changelog"), ru ? "История версий" : "Changelog"],
+    ],
+  },
+  {
+    title: ru ? "Проект" : "Project",
+    items: [
+      [links.repository, "GitHub"],
+      [links.issues, ru ? "Задачи и ошибки" : "Issues"],
+      [pageUrl(lang, "support"), ru ? "Поддержка" : "Support"],
+      [links.feedback, ru ? "Обратная связь" : "Feedback"],
+    ],
+  },
+  {
+    title: ru ? "Доверие" : "Trust",
+    items: [
+      [pageUrl(lang, "privacy"), ru ? "Конфиденциальность" : "Privacy"],
+      [pageUrl(lang, "security"), ru ? "Безопасность" : "Security"],
+      [sourceFile("LICENSE"), ru ? "Лицензия" : "License"],
+    ],
+  },
+];
 ---
 
-<footer>
-  <span>Nexus</span>
-  <a href="https://github.com/Un1u6ky/nexus-website">{sourceLabel}</a>
+<footer class="site-footer">
+  <div class="shell">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href={pageUrl(lang)}>
+          <img src="/favicon.svg" width="32" height="32" alt="" />
+          Nexus
+        </a>
+        <p>
+          {ru
+            ? "Твои устройства. Одна экосистема."
+            : "Your devices. One ecosystem."}
+        </p>
+      </div>
+      {groups.map(({ title, items }) => (
+        <nav aria-label={title}>
+          <h2>{title}</h2>
+          {items.map(([href, label]) => (
+            <a href={href}>{label}</a>
+          ))}
+        </nav>
+      ))}
+    </div>
+    <div class="footer-meta">
+      <span>
+        {ru
+          ? "Бесплатное приложение с открытым кодом"
+          : "Free and open-source application"}
+      </span>
+      <a href={links.source}>
+        {ru ? "Исходный код сайта" : "Website source code"}
+      </a>
+    </div>
+  </div>
 </footer>
-
-<style>
-  footer {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 1rem;
-    padding-block: 1.5rem;
-    border-top: 1px solid var(--border);
-    color: var(--muted);
-    font-size: 0.9rem;
-  }
-</style>

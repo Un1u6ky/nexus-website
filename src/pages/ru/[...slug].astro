@@ -1,0 +1,10 @@
+---
+import ContentPage from "../../components/ContentPage.astro";
+import { contentRoutes } from "../../lib/routes";
+export function getStaticPaths() {
+  return contentRoutes.map((slug) => ({ params: { slug }, props: { slug } }));
+}
+const { slug } = Astro.props;
+---
+
+<ContentPage lang="ru" {slug} />

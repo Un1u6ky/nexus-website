@@ -1,0 +1,136 @@
+---
+import { platformIds } from "../lib/release";
+import {
+  describeSupport,
+  features,
+  localize,
+  platforms,
+  statusLabels,
+  type Feature,
+  type Language,
+} from "../data/site";
+interface Props {
+  lang: Language;
+  rows?: Feature[];
+}
+const { lang, rows = features } = Astro.props;
+const ru = lang === "ru";
+---
+
+<div
+  class="table-wrap"
+  tabindex="0"
+  role="region"
+  aria-label={ru ? "Таблица совместимости" : "Platform compatibility"}
+>
+  <table>
+    <caption>
+      {ru
+        ? "Совместимость функций, проверенная по Nexus 1.2"
+        : "Feature compatibility reviewed against Nexus 1.2"}
+    </caption>
+    <thead>
+      <tr>
+        <th scope="col">{ru ? "Функция" : "Feature"}</th>
+        {platformIds.map((id) => (
+          <th scope="col">{platforms[id].name}</th>
+        ))}
+      </tr>
+    </thead>
+    <tbody>
+      {rows.map((feature) => (
+        <tr>
+          <th scope="row">{localize(feature.name, lang)}</th>
+          {feature.support.map((value) => {
+            const { detail, status } = describeSupport(value);
+            return (
+              <td>
+                <span class:list={["status", status]}>
+                  <span class="dot" aria-hidden="true"></span>
+                  {detail === statusLabels[status] ? (
+                    localize(detail, lang)
+                  ) : (
+                    <>
+                      <span class="status-text">
+                        {localize(statusLabels[status], lang)} ·{" "}
+                      </span>
+                      {localize(detail, lang)}
+                    </>
+                  )}
+                </span>
+              </td>
+            );
+          })}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+<style>
+  .table-wrap {
+    overflow: auto;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--surface);
+  }
+  table {
+    width: 100%;
+    min-width: 660px;
+    text-align: left;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 0.82rem;
+  }
+  caption {
+    text-align: left;
+    padding: 0.8rem 1rem;
+    color: var(--muted);
+  }
+  th,
+  td {
+    padding: 0.75rem 0.68rem;
+    border-top: 1px solid var(--line);
+  }
+  thead th {
+    background: var(--soft);
+  }
+  tbody th {
+    background: var(--surface);
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    border-right: 1px solid var(--line);
+    min-width: 8.5rem;
+    width: 18%;
+  }
+  .status {
+    position: relative;
+    display: inline-flex;
+    gap: 0.35rem;
+    align-items: baseline;
+    color: var(--ink);
+  }
+  .dot {
+    width: 0.44rem;
+    height: 0.44rem;
+    border-radius: 50%;
+    flex: 0 0 0.44rem;
+    background: #23845b;
+  }
+  .partial .dot {
+    background: #b26a12;
+  }
+  .none .dot {
+    background: #8286a3;
+  }
+  .experimental .dot {
+    background: #8261ba;
+  }
+  .status-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+</style>

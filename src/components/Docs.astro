@@ -1,0 +1,108 @@
+---
+import { ArrowUpRight, CircleQuestionMark, ListChecks } from "@lucide/astro";
+import Site from "../layouts/Site.astro";
+import PlatformIcon from "./PlatformIcon.astro";
+import { platformIds } from "../lib/release";
+import {
+  localize,
+  pageUrl,
+  platforms,
+  sourceFile,
+  type Language,
+} from "../data/site";
+interface Props {
+  lang: Language;
+}
+const { lang } = Astro.props;
+const ru = lang === "ru";
+const title = ru ? "Документация Nexus" : "Nexus documentation";
+const description = ru
+  ? "Установите Nexus, подключите устройства и настройте функции для своей системы."
+  : "Install Nexus, pair your devices and set up features on your operating system.";
+---
+
+<Site {lang} slug="docs" {title} {description}>
+  <header class="shell page-head">
+    <h1>{title}</h1>
+    <p class="lead">{description}</p>
+  </header>
+  <div class="shell page-tail docs">
+    <div class="grid">
+      <a
+        class="card callout doc-card"
+        href={pageUrl(lang, "docs/getting-started")}
+      >
+        <ListChecks size={25} />
+        <h2>{ru ? "Первые шаги" : "Getting started"}</h2>
+        <p>
+          {ru
+            ? "От скачивания до первой передачи файла."
+            : "Go from installation to your first file transfer."}
+        </p>
+      </a>
+      <a class="card doc-card" href={pageUrl(lang, "docs/troubleshooting")}>
+        <CircleQuestionMark size={25} />
+        <h2>{ru ? "Решение проблем" : "Troubleshooting"}</h2>
+        <p>
+          {ru
+            ? "Устройства, сопряжение и системные разрешения."
+            : "Discovery, pairing and system permissions."}
+        </p>
+      </a>
+    </div>
+    <section class="section-tight">
+      <div class="section-heading">
+        <h2>{ru ? "Руководства по платформам" : "Platform guides"}</h2>
+      </div>
+      <div class="grid">
+        {platformIds.map((id) => (
+          <a class="card doc-card" href={pageUrl(lang, `docs/${id}`)}>
+            <PlatformIcon platform={id} size={25} />
+            <h3>{platforms[id].name}</h3>
+            <p>{localize(platforms[id].requirement, lang)}</p>
+          </a>
+        ))}
+      </div>
+    </section>
+    <section class="section-tight">
+      <div class="section-heading">
+        <h2>{ru ? "Ресурсы для разработчиков" : "Developer resources"}</h2>
+      </div>
+      <div class="action-row">
+        <a
+          class="button secondary"
+          href={sourceFile("nexus-core/docs/architecture.md")}
+        >
+          {ru ? "Архитектура" : "Architecture"} <ArrowUpRight size={16} />
+        </a>
+        <a
+          class="button secondary"
+          href={sourceFile("nexus-core/docs/protocol.md")}
+        >
+          {ru ? "Протокол" : "Protocol"} <ArrowUpRight size={16} />
+        </a>
+        <a class="button secondary" href={sourceFile("CONTRIBUTING.md")}>
+          {ru ? "Участие в проекте" : "Contributing"} <ArrowUpRight size={16} />
+        </a>
+      </div>
+    </section>
+  </div>
+</Site>
+<style>
+  .doc-card {
+    text-decoration: none;
+    color: var(--ink);
+  }
+  .doc-card:hover {
+    border-color: var(--brand);
+  }
+  .doc-card p {
+    color: var(--muted);
+  }
+  .doc-card :global(svg) {
+    color: var(--brand);
+  }
+  .doc-card h2 {
+    font-size: clamp(1.6rem, 3.2vw, 2.5rem);
+  }
+</style>

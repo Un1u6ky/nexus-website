@@ -1,0 +1,84 @@
+import { expect, test } from "@playwright/test";
+import snapshot from "../src/data/release-snapshot.json" with { type: "json" };
+import { fetchRelease, parseRelease } from "../src/lib/release";
+import { renderNotes } from "../src/lib/notes";
+
+test.beforeEach(({}, info) => {
+  test.skip(
+    info.project.name !== "Chromium",
+    "Pure release data tests run once.",
+  );
+});
+
+test("selects only uploaded installers on verified GitHub release URLs", () => {
+  expect(parseRelease({ ...snapshot, draft: true }, true)).toBeNull();
+  expect(parseRelease({ ...snapshot, prerelease: true }, true)).toBeNull();
+  expect(parseRelease({ ...snapshot, assets: [] }, true)).toBeNull();
+  const parsed = parseRelease(
+    {
+      ...snapshot,
+      assets: snapshot.assets.map((asset) =>
+        asset.name.endsWith(".ipa")
+          ? { ...asset, browser_download_url: "https://example.net/fake.ipa" }
+          : asset,
+      ),
+    },
+    true,
+  );
+  expect(parsed?.installers.some((file) => file.platform === "ios")).toBe(
+    false,
+  );
+  expect(parsed?.ready).toBe(false);
+});
+
+test("keeps a catalog for missing assets and fills a missing digest", async () => {
+  const partial = {
+    ...snapshot,
+    assets: snapshot.assets
+      .filter(
+        (asset) => asset.name.endsWith(".apk") || asset.name === "SHA256SUMS",
+      )
+      .map((asset) => ({ ...asset, digest: undefined })),
+  };
+  const expected = "a".repeat(64);
+  const name = partial.assets.find((item) => item.name.endsWith(".apk"))!.name;
+  const request: typeof fetch = async (input) =>
+    String(input).endsWith("SHA256SUMS")
+      ? new Response(`${expected}  ${name}\n`)
+      : Response.json(partial);
+  const result = await fetchRelease(request, "");
+  expect(result?.current).toBe(true);
+  expect(result?.ready).toBe(false);
+  expect(result?.installers).toHaveLength(1);
+  expect(result?.installers[0].sha256).toBe(expected);
+});
+
+test("uses a previous catalog on rate limit, then bundled snapshot if unavailable", async () => {
+  const previous = await fetchRelease(
+    async (input) =>
+      String(input).endsWith("/release-catalog.json")
+        ? Response.json({ ...snapshot, id: 12345 })
+        : new Response("", { status: 429 }),
+    "https://test.pages.dev",
+  );
+  expect(previous?.current).toBe(false);
+  expect(previous?.id).toBe(12345);
+  const baseline = await fetchRelease(async () => {
+    throw new Error("offline");
+  }, "https://test.pages.dev");
+  expect(baseline?.current).toBe(false);
+  expect(baseline?.id).toBe(snapshot.id);
+});
+
+test("renders localized notes safely", () => {
+  expect(renderNotes(snapshot.body, "en")).toContain("trackpad");
+  expect(renderNotes(snapshot.body, "ru")).toContain("сопряжения");
+  expect(renderNotes(snapshot.body, "en")).not.toContain("сопряжения");
+  const cleaned = renderNotes(
+    "<script>alert(1)</script> [test](javascript:alert%281%29) ![tracker](https://example.test)",
+    "en",
+  );
+  expect(cleaned).not.toContain("<script>");
+  expect(cleaned).not.toContain('href="javascript:');
+  expect(cleaned).not.toContain("<img");
+});

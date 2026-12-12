@@ -1,0 +1,342 @@
+import { appRepository, type PlatformId } from "../lib/release";
+
+export type Language = "en" | "ru";
+export type Text = readonly [en: string, ru: string];
+export const localize = (value: Text, lang: Language) =>
+  value[lang === "en" ? 0 : 1];
+
+export function pageUrl(lang: Language, slug = "") {
+  const prefix = lang === "ru" ? "/ru" : "";
+  return slug ? `${prefix}/${slug}/` : `${prefix}/`;
+}
+
+export const links = {
+  source: "https://github.com/Un1u6ky/nexus-website",
+  repository: appRepository,
+  issues: `${appRepository}/issues`,
+  newIssue: `${appRepository}/issues/new/choose`,
+  security: `${appRepository}/security/advisories/new`,
+  releases: `${appRepository}/releases`,
+  feedback: "mailto:nexus_app_feedback@proton.me",
+  boosty: "https://boosty.to/un1u6ky/donate",
+  tribute: "https://web.tribute.tg/d/UwQ",
+};
+
+const documentedVersion = "v1.2";
+export const sourceFile = (name: string) =>
+  `${appRepository}/blob/${documentedVersion}/${name}`;
+
+interface Platform {
+  name: string;
+  requirement: Text;
+  detail: Text;
+  install: Text;
+}
+
+export const platforms: Record<PlatformId, Platform> = {
+  macos: {
+    name: "macOS",
+    requirement: ["macOS 14 or later", "macOS 14 и новее"],
+    detail: [
+      "Open About This Mac to check whether your Mac uses Apple silicon or an Intel processor.",
+      "Откройте «Об этом Mac», чтобы проверить, какой у вас процессор — Apple silicon или Intel.",
+    ],
+    install: [
+      "Open the DMG and drag Nexus to Applications, or run the PKG installer. If macOS blocks the first launch, verify the download, then use Open Anyway in Privacy & Security for Nexus.",
+      "Откройте DMG и перетащите Nexus в «Программы» либо запустите установщик PKG. Если macOS блокирует первый запуск, проверьте скачанный файл и выберите «Всё равно открыть» для Nexus в настройках конфиденциальности и безопасности.",
+    ],
+  },
+  windows: {
+    name: "Windows",
+    requirement: ["Windows 11 x64", "Windows 11 x64"],
+    detail: [
+      "Set up a Windows Hello PIN before pairing. The phone microphone needs an installed virtual audio cable for use in other apps.",
+      "Перед сопряжением настройте ПИН-код Windows Hello. Для использования микрофона телефона в других программах нужен виртуальный аудиокабель.",
+    ],
+    install: [
+      "Use Setup to install Nexus or run the Portable build. If SmartScreen warns about the build, verify the file and publisher source before deciding whether to run it.",
+      "Используйте Setup для установки или запустите Portable. Если SmartScreen покажет предупреждение, проверьте файл и источник загрузки перед запуском.",
+    ],
+  },
+  linux: {
+    name: "Linux",
+    requirement: [
+      "Check desktop and runtime requirements",
+      "Проверьте окружение и системные зависимости",
+    ],
+    detail: [
+      "GNOME on Wayland supports the virtual display. Other desktops can use the screen-sharing portal where supported. Camera output needs v4l2loopback and the virtual microphone uses PipeWire.",
+      "Виртуальный монитор доступен в GNOME на Wayland. Другие окружения могут использовать системный портал захвата экрана там, где он поддерживается. Для вывода камеры нужен v4l2loopback, для виртуального микрофона — PipeWire.",
+    ],
+    install: [
+      "Choose DEB for Debian or Ubuntu, RPM for Fedora, or the Arch package for Arch or Manjaro. You can also mark AppImage executable and run it without installing.",
+      "Выберите DEB для Debian или Ubuntu, RPM для Fedora либо пакет Arch для Arch или Manjaro. Для запуска без установки сделайте AppImage исполняемым и откройте его.",
+    ],
+  },
+  android: {
+    name: "Android",
+    requirement: ["Android 8 or later", "Android 8 и новее"],
+    detail: [
+      "Camera, microphone and notification sharing use Android permissions. Grant access when you enable the corresponding feature.",
+      "Камера, микрофон и пересылка уведомлений используют разрешения Android. Предоставляйте доступ при включении соответствующей функции.",
+    ],
+    install: [
+      "Download the APK. If prompted, temporarily allow installation from the browser or file manager you used. You can turn that permission off after installation.",
+      "Скачайте APK. Если Android запросит разрешение, временно разрешите установку из использованного браузера или файлового менеджера. После установки разрешение можно отключить.",
+    ],
+  },
+  ios: {
+    name: "iPhone",
+    requirement: ["iOS 17 or later", "iOS 17 и новее"],
+    detail: [
+      "The IPA needs to be signed before installation. AltStore or Sideloadly can sign it on a Mac or Windows PC. A free Apple ID signature normally needs renewal after seven days. Some features need capabilities that depend on the signing profile.",
+      "Перед установкой IPA нужно подписать. Для этого можно использовать AltStore или Sideloadly на Mac или Windows. Подпись с бесплатной Apple ID обычно нужно обновлять через семь дней. Доступность некоторых функций зависит от возможностей профиля подписи.",
+    ],
+    install: [
+      "Follow the iPhone guide to sign and load the IPA. You may need to enable Developer Mode and trust your signing identity on the phone.",
+      "Следуйте инструкции для iPhone, чтобы подписать и установить IPA. На телефоне может понадобиться включить режим разработчика и подтвердить доверие к своей подписи.",
+    ],
+  },
+};
+
+type Category = "share" | "screen" | "phone" | "control";
+type Status = "full" | "partial" | "none" | "experimental";
+type Availability = Status | readonly [Status, Text];
+
+export interface Feature {
+  slug?: string;
+  category: Category;
+  name: Text;
+  summary: Text;
+  example: Text;
+  support: readonly [
+    Availability,
+    Availability,
+    Availability,
+    Availability,
+    Availability,
+  ];
+  visual?: "transfer" | "screen" | "camera" | "controls";
+}
+
+const host = ["full", ["Receives control", "Принимает управление"]] as const;
+const trackpad = ["full", ["Sends input", "Передаёт ввод"]] as const;
+const phoneSource = ["full", ["Source", "Источник"]] as const;
+const phoneDisplay = ["partial", ["Viewer only", "Только просмотр"]] as const;
+const all = ["full", "full", "full", "full", "full"] as const;
+const desktops = ["full", "full", "full", "none", "none"] as const;
+
+export const categories: Record<Category, Text> = {
+  share: ["Sharing", "Обмен"],
+  screen: ["Screens & input", "Экран и ввод"],
+  phone: ["Phone features", "Возможности телефона"],
+  control: ["Remote control", "Управление"],
+};
+
+export const features: Feature[] = [
+  {
+    slug: "file-sharing",
+    category: "share",
+    name: ["File sharing", "Передача файлов"],
+    summary: [
+      "Send files and folders directly between paired devices.",
+      "Передавайте файлы и папки напрямую между сопряжёнными устройствами.",
+    ],
+    example: [
+      "Choose a trusted device in Share → Files and select what to send. On the other device, accept the transfer or check its configured receive folder.",
+      "В разделе «Обмен → Файлы» выберите доверенное устройство и файлы для отправки. На втором устройстве примите передачу или проверьте выбранную папку сохранения.",
+    ],
+    support: all,
+    visual: "transfer",
+  },
+  {
+    slug: "clipboard-sync",
+    category: "share",
+    name: ["Clipboard sync", "Синхронизация буфера"],
+    summary: [
+      "Share copied text and images across your devices.",
+      "Передавайте скопированный текст и изображения между своими устройствами.",
+    ],
+    example: [
+      "Enable clipboard sharing for the trusted device. On iPhone, open Nexus when sending or receiving clipboard content requires the app to be active.",
+      "Включите обмен буфером для доверенного устройства. На iPhone откройте Nexus, если для отправки или получения содержимого требуется активное приложение.",
+    ],
+    support: [
+      "full",
+      "full",
+      "full",
+      "full",
+      ["partial", ["App interaction", "В приложении"]],
+    ],
+    visual: "transfer",
+  },
+  {
+    category: "share",
+    name: ["Send a link", "Передача ссылок"],
+    summary: [
+      "Send a link or text to another device and pick it up there.",
+      "Отправьте ссылку или текст и откройте его на другом устройстве.",
+    ],
+    example: [
+      "Choose a paired device in the Links section and send the address.",
+      "Выберите сопряжённое устройство в разделе ссылок и отправьте адрес.",
+    ],
+    support: all,
+  },
+  {
+    slug: "remote-desktop",
+    category: "screen",
+    name: ["Remote desktop", "Удалённый рабочий стол"],
+    summary: [
+      "View and control a Mac, Windows PC or Linux desktop from another supported computer.",
+      "Смотрите экран Mac, Windows или Linux и управляйте компьютером с другого поддерживаемого ПК.",
+    ],
+    example: [
+      "Allow screen sharing on the host and grant screen capture and input permissions where required. Select the host in Nexus on the viewing computer.",
+      "Разрешите показ экрана в Nexus на компьютере-хосте и выдайте системные разрешения на захват экрана и ввод. На втором компьютере выберите хост.",
+    ],
+    support: desktops,
+    visual: "screen",
+  },
+  {
+    slug: "second-display",
+    category: "screen",
+    name: ["Second display", "Второй экран"],
+    summary: [
+      "Extend your desktop onto another computer, iPhone or Android phone.",
+      "Расширьте рабочий стол на другой компьютер, iPhone или Android.",
+    ],
+    example: [
+      "Create a virtual display from the host. Windows uses the Nexus Display driver; the Linux host requires GNOME on Wayland. Phones display the virtual monitor and can send touch input.",
+      "Создайте виртуальный монитор на хосте. Windows использует драйвер Nexus Display, а Linux-хост требует GNOME на Wayland. Телефоны отображают виртуальный монитор и могут передавать касания.",
+    ],
+    support: [
+      "full",
+      ["partial", ["Driver required", "Нужен драйвер"]],
+      ["partial", ["GNOME host", "Хост GNOME"]],
+      phoneDisplay,
+      phoneDisplay,
+    ],
+  },
+  {
+    slug: "shared-keyboard-and-mouse",
+    category: "screen",
+    name: ["Shared keyboard and mouse", "Общая клавиатура и мышь"],
+    summary: [
+      "Move the pointer across your computers and type on the one you’re using.",
+      "Перемещайте курсор между компьютерами и печатайте на активном устройстве.",
+    ],
+    example: [
+      "Arrange your paired desktops in Nexus and move the cursor past the configured edge to switch. Grant system input permissions on each desktop if prompted.",
+      "Расположите сопряжённые компьютеры в Nexus и переведите курсор за выбранный край экрана. При необходимости разрешите системный ввод на каждом компьютере.",
+    ],
+    support: desktops,
+  },
+  {
+    slug: "phone-webcam",
+    category: "phone",
+    name: ["Phone camera and microphone", "Камера и микрофон телефона"],
+    summary: [
+      "Use an iPhone or Android phone as a camera or microphone source for your computer.",
+      "Используйте камеру или микрофон iPhone либо Android на компьютере.",
+    ],
+    example: [
+      "Select your phone in Media and grant capture permissions on the phone. For video on Mac, use OBS. Windows microphone output uses a separate virtual audio cable; Linux camera output uses v4l2loopback.",
+      "Выберите телефон в разделе «Медиа» и разрешите захват на телефоне. Для видео на Mac используйте OBS. На Windows для микрофона нужен виртуальный аудиокабель, а на Linux для камеры — v4l2loopback.",
+    ],
+    support: [
+      ["partial", ["OBS video", "Видео в OBS"]],
+      ["partial", ["Virtual audio cable", "Вирт. аудиокабель"]],
+      ["partial", ["System modules", "Системные модули"]],
+      phoneSource,
+      phoneSource,
+    ],
+    visual: "camera",
+  },
+  {
+    category: "phone",
+    name: ["Phone notifications", "Уведомления телефона"],
+    summary: [
+      "Read Android notifications on your computer. Windows and Linux can also receive iPhone notifications over Bluetooth.",
+      "Читайте уведомления Android на компьютере. Windows и Linux также принимают уведомления iPhone по Bluetooth.",
+    ],
+    example: [
+      "For Android, allow notification access in system settings. For iPhone, follow the Bluetooth instructions for Windows or Linux.",
+      "На Android предоставьте доступ к уведомлениям. Для iPhone следуйте инструкции Bluetooth для Windows или Linux.",
+    ],
+    support: [
+      ["partial", ["From Android", "С Android"]],
+      "full",
+      "full",
+      phoneSource,
+      ["partial", ["Bluetooth ANCS", "Bluetooth ANCS"]],
+    ],
+  },
+  {
+    category: "phone",
+    name: ["Photos, contacts and calendar", "Фото, контакты и календарь"],
+    summary: [
+      "Browse supported phone data from a trusted computer after granting access on the phone.",
+      "Просматривайте доступные данные телефона с доверенного компьютера после выдачи разрешений на телефоне.",
+    ],
+    example: [
+      "Enable the individual categories in Nexus on your phone. The computer can then request the categories you allowed.",
+      "Включите нужные категории в Nexus на телефоне. Компьютер сможет запросить только разрешённые категории.",
+    ],
+    support: ["full", "full", "full", phoneSource, phoneSource],
+  },
+  {
+    slug: "phone-trackpad",
+    category: "control",
+    name: ["Phone trackpad and keyboard", "Телефон как тачпад и клавиатура"],
+    summary: [
+      "Use your phone to point, scroll and type on a trusted computer.",
+      "Управляйте курсором, прокручивайте и печатайте на доверенном компьютере с телефона.",
+    ],
+    example: [
+      "On your phone, open Remote, pick your computer, and open Trackpad. On the computer, allow remote control for that phone and grant any system input permissions.",
+      "На телефоне откройте «Пульт», выберите компьютер и нажмите «Сенсорная панель». На компьютере разрешите управление с этого телефона и выдайте системные разрешения на ввод.",
+    ],
+    support: [host, host, host, trackpad, trackpad],
+    visual: "controls",
+  },
+  {
+    category: "control",
+    name: ["Media and power controls", "Медиа и питание"],
+    summary: [
+      "Adjust volume, control playback or lock your computer from your phone.",
+      "Меняйте громкость, управляйте воспроизведением или блокируйте компьютер с телефона.",
+    ],
+    example: [
+      "Open Remote on your phone and choose a trusted computer with remote control enabled.",
+      "Откройте «Пульт» на телефоне и выберите доверенный компьютер, для которого разрешено удалённое управление.",
+    ],
+    support: [host, host, host, trackpad, trackpad],
+  },
+  {
+    category: "control",
+    name: ["Find a device", "Поиск устройства"],
+    summary: [
+      "Make a nearby trusted device play a sound and check when it was last seen.",
+      "Включите звук на доверенном устройстве поблизости и посмотрите, когда оно было в сети.",
+    ],
+    example: [
+      "Open the device card and choose Play sound if the device is reachable.",
+      "Откройте карточку доступного устройства и нажмите «Воспроизвести звук».",
+    ],
+    support: all,
+  },
+];
+
+export const statusLabels: Record<Status, Text> = {
+  full: ["Supported", "Поддерживается"],
+  partial: ["With limits", "С ограничениями"],
+  none: ["Unavailable", "Недоступно"],
+  experimental: ["Experimental", "Экспериментально"],
+};
+
+export function describeSupport(value: Availability) {
+  return typeof value === "string"
+    ? { status: value, detail: statusLabels[value] }
+    : { status: value[0], detail: value[1] };
+}

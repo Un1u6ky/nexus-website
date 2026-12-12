@@ -1,0 +1,18 @@
+---
+import { Apple, PanelsTopLeft, Monitor, Smartphone, Bot } from "@lucide/astro";
+import type { PlatformId } from "../lib/release";
+interface Props {
+  platform: PlatformId;
+  size?: number;
+}
+const { platform, size = 22 } = Astro.props;
+const Icon = {
+  macos: Apple,
+  windows: PanelsTopLeft,
+  linux: Monitor,
+  android: Bot,
+  ios: Smartphone,
+}[platform];
+---
+
+<Icon size={size} aria-hidden="true" />

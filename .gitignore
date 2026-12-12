@@ -8,3 +8,6 @@ dist/
 .dev.vars.*
 .npmrc
 .wrangler/
+!.env.example
+playwright-report/
+test-results/
