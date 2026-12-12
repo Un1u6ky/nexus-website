@@ -1,0 +1,23 @@
+name: Website improvement
+description: Suggest a change to the website or its content.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For ideas about the application, use the [Nexus application tracker](https://github.com/Un1u6ky/nexus/issues).
+  - type: input
+    id: page
+    attributes:
+      label: Affected page or section
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem should the change address?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+    validations:
+      required: true

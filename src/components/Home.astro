@@ -1,0 +1,159 @@
+---
+import Footer from "./Footer.astro";
+
+interface Props {
+  lang: "en" | "ru";
+}
+
+const { lang } = Astro.props;
+const app = "https://github.com/Un1u6ky/nexus";
+const text = {
+  en: {
+    title: "Your devices. One ecosystem.",
+    description: "Share files and sync your clipboard across macOS, Windows, Linux, Android and iPhone. Nexus connects your devices directly without an account.",
+    download: "Download Nexus",
+    project: "Nexus app on GitHub",
+    otherLanguage: "Русский",
+    otherLang: "ru",
+    otherPath: "/ru/",
+  },
+  ru: {
+    title: "Твои устройства. Одна экосистема.",
+    description: "Передавайте файлы и синхронизируйте буфер обмена между macOS, Windows, Linux, Android и iPhone. Nexus соединяет устройства напрямую без учётной записи.",
+    download: "Скачать Nexus",
+    project: "Приложение Nexus на GitHub",
+    otherLanguage: "English",
+    otherLang: "en",
+    otherPath: "/",
+  },
+}[lang];
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={text.description} />
+    <title>Nexus — {text.title}</title>
+  </head>
+  <body>
+    <header>
+      <a class="wordmark" href={lang === "ru" ? "/ru/" : "/"}>Nexus</a>
+      <a href={text.otherPath} hreflang={text.otherLang} lang={text.otherLang}>{text.otherLanguage}</a>
+    </header>
+    <main>
+      <h1>{text.title}</h1>
+      <p>{text.description}</p>
+      <div class="actions">
+        <a class="primary" href={`${app}/releases/latest`}>{text.download}</a>
+        <a href={app}>{text.project}</a>
+      </div>
+    </main>
+    <Footer lang={lang} />
+  </body>
+</html>
+
+<style is:global>
+  :root {
+    color-scheme: light;
+    --background: #f5f7fb;
+    --foreground: #111b31;
+    --muted: #48566c;
+    --border: #cdd7e6;
+    --accent: #244bc0;
+    font-family: system-ui, sans-serif;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --background: #111b31;
+      --foreground: #f5f7fb;
+      --muted: #b7c5df;
+      --border: #3a4965;
+      --accent: #aabfff;
+    }
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    min-height: 100vh;
+    max-width: 74rem;
+    margin: 0 auto;
+    padding-inline: clamp(1.25rem, 5vw, 4rem);
+    background: var(--background);
+    color: var(--foreground);
+  }
+
+  a {
+    color: var(--accent);
+    text-underline-offset: 0.2em;
+  }
+
+  a:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 5px;
+  }
+</style>
+
+<style>
+  header,
+  .actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+  }
+
+  header {
+    justify-content: space-between;
+    padding-block: 1.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .wordmark {
+    color: var(--foreground);
+    font-size: 1.25rem;
+    font-weight: 750;
+    text-decoration: none;
+  }
+
+  main {
+    align-self: center;
+    padding-block: clamp(3rem, 10vw, 8rem);
+  }
+
+  h1 {
+    max-width: 16ch;
+    margin: 0;
+    font-size: clamp(2.5rem, 8vw, 6rem);
+    line-height: 1.05;
+    letter-spacing: -0.055em;
+    text-wrap: balance;
+  }
+
+  p {
+    max-width: 52ch;
+    margin: 1.5rem 0 2rem;
+    color: var(--muted);
+    font-size: clamp(1rem, 2vw, 1.25rem);
+    line-height: 1.6;
+  }
+
+  .primary {
+    padding: 0.8rem 1.1rem;
+    border-radius: 0.4rem;
+    background: var(--accent);
+    color: var(--background);
+    font-weight: 650;
+    text-decoration: none;
+  }
+
+  .primary:focus-visible {
+    outline-color: var(--accent);
+  }
+</style>

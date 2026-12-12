@@ -1,0 +1,31 @@
+name: Website bug
+description: Report a problem with the Nexus website.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For application bugs, use the [Nexus application tracker](https://github.com/Un1u6ky/nexus/issues).
+        Keep credentials and personal information out of reports and attachments.
+  - type: input
+    id: page
+    attributes:
+      label: Affected page
+      description: Include the page URL or path and the website language.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Actual and expected behavior
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser, OS and device

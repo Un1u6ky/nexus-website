@@ -1,0 +1,26 @@
+---
+interface Props {
+  lang: "en" | "ru";
+}
+
+const { lang } = Astro.props;
+const sourceLabel = lang === "ru" ? "Исходный код сайта" : "Website source code";
+---
+
+<footer>
+  <span>Nexus</span>
+  <a href="https://github.com/Un1u6ky/nexus-website">{sourceLabel}</a>
+</footer>
+
+<style>
+  footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 1.5rem;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+</style>
