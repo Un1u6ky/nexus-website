@@ -106,6 +106,27 @@ test("language switch keeps the route and theme persists", async ({ page }) => {
   await expect(page.locator("html")).not.toHaveAttribute("data-theme");
 });
 
+test("restores the chosen language on the homepage", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await page.getByRole("link", { name: "Русский" }).click();
+  await expect(page).toHaveURL(/\/ru\/$/);
+
+  await page.goto("/?utm_source=language-test#compatibility");
+  await expect(page).toHaveURL(
+    /\/ru\/\?utm_source=language-test#compatibility$/,
+  );
+  await expect(page.locator("html")).toHaveAttribute("lang", "ru");
+
+  await page.goto("/docs/ios/");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await page.goto("/ru/");
+  await page.getByRole("link", { name: "English" }).click();
+  await expect(page).toHaveURL((url) => url.pathname === "/");
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+});
+
 test("theme follows system by default", async ({ browser, baseURL }) => {
   for (const [colorScheme, color] of [
     ["dark", "rgb(245, 245, 255)"],

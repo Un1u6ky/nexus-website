@@ -17,3 +17,19 @@ document.querySelectorAll("[data-language]").forEach((link) => {
     } catch {}
   });
 });
+
+if (location.pathname === "/") {
+  try {
+    if (localStorage.getItem("nexus-language") === "ru") {
+      const russianHome = document.querySelector('[data-language="ru"]');
+      if (russianHome) {
+        const destination = new URL(russianHome.href);
+        destination.search = location.search;
+        destination.hash = location.hash;
+        location.replace(destination);
+      }
+    }
+  } catch {
+    // The English page remains available when storage is disabled.
+  }
+}

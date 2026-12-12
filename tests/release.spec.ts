@@ -82,3 +82,45 @@ test("renders localized notes safely", () => {
   expect(cleaned).not.toContain('href="javascript:');
   expect(cleaned).not.toContain("<img");
 });
+
+test("uses a newly complete stable release in place of the previous catalog", async () => {
+  const tag = "v9.9.9";
+  const body =
+    "## Русский\n\nНовый тестовый релиз.\n\n## English\n\nNew fixture release.";
+  const previous = parseRelease(snapshot, false)!;
+  const releases = {
+    ...snapshot,
+    id: snapshot.id + 1,
+    tag_name: tag,
+    body,
+    assets: snapshot.assets.map((asset) => {
+      const name = asset.name.replace("1.2.0", "9.9.9").replace("1.2", "9.9.9");
+      return {
+        ...asset,
+        name,
+        browser_download_url: `https://github.com/Un1u6ky/nexus/releases/download/${tag}/${name}`,
+      };
+    }),
+  };
+  for (const name of ["latest.json", "latest.json.sig"]) {
+    if (!releases.assets.some((asset) => asset.name === name)) {
+      releases.assets.push({
+        name,
+        state: "uploaded",
+        size: 1,
+        digest: "",
+        browser_download_url: `https://github.com/Un1u6ky/nexus/releases/download/${tag}/${name}`,
+      });
+    }
+  }
+  const next = await fetchRelease(async () => Response.json(releases), "");
+  expect(next?.id).not.toBe(previous.id);
+  expect(next?.tag).toBe(tag);
+  expect(next?.ready).toBe(true);
+  expect(next?.current).toBe(true);
+  expect(next?.installers).toHaveLength(previous.installers.length);
+  expect(
+    next?.installers.every(({ url }) => url.includes(`/download/${tag}/`)),
+  ).toBe(true);
+  expect(renderNotes(next!.notes, "ru")).toContain("Новый тестовый релиз");
+});
