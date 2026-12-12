@@ -124,6 +124,9 @@ export interface Feature {
 const host = ["full", ["Receives control", "Принимает управление"]] as const;
 const trackpad = ["full", ["Sends input", "Передаёт ввод"]] as const;
 const phoneSource = ["full", ["Source", "Источник"]] as const;
+const sendsAudio = ["full", ["Sends audio", "Передаёт звук"]] as const;
+const playsAudio = ["full", ["Plays audio", "Воспроизводит звук"]] as const;
+const phoneRemote = ["full", ["Remote", "Пульт"]] as const;
 const phoneDisplay = ["partial", ["Viewer only", "Только просмотр"]] as const;
 const all = ["full", "full", "full", "full", "full"] as const;
 const desktops = ["full", "full", "full", "none", "none"] as const;
@@ -291,6 +294,41 @@ export const features: Feature[] = [
     support: ["full", "full", "full", phoneSource, phoneSource],
   },
   {
+    category: "phone",
+    name: ["Computer audio on the phone", "Звук компьютера на телефоне"],
+    summary: [
+      "Listen to audio from your Mac, Windows or Linux computer on your phone.",
+      "Слушайте звук с Mac, Windows или Linux на телефоне.",
+    ],
+    example: [
+      "Select your paired phone and start audio streaming on the computer. On Mac, allow Screen & System Audio Recording.",
+      "Выберите сопряжённый телефон и запустите передачу звука на компьютере. На Mac разрешите запись экрана и системного звука.",
+    ],
+    support: [sendsAudio, sendsAudio, sendsAudio, playsAudio, playsAudio],
+  },
+  {
+    category: "phone",
+    name: ["Phone audio on the computer", "Звук телефона на компьютере"],
+    summary: [
+      "Play supported app audio from your phone on a paired Mac, Windows or Linux computer.",
+      "Воспроизводите звук приложений телефона на сопряжённом компьютере с macOS, Windows или Linux.",
+    ],
+    example: [
+      "In Media, select your computer. Android 10 and later can capture apps that allow audio sharing. On iPhone, use the Nexus system broadcast with a signing profile that supports the broadcast extension. Protected audio stays on the phone.",
+      "В разделе «Медиа» выберите компьютер. На Android 10 и новее доступен звук приложений, которые разрешают его захват. На iPhone запустите системную трансляцию Nexus с профилем подписи, который поддерживает расширение трансляции. Защищённый звук остаётся на телефоне.",
+    ],
+    support: [
+      playsAudio,
+      playsAudio,
+      playsAudio,
+      ["partial", ["Sends audio · Android 10+", "Передаёт звук · Android 10+"]],
+      [
+        "partial",
+        ["Sends audio via broadcast", "Передаёт звук через трансляцию"],
+      ],
+    ],
+  },
+  {
     slug: "phone-trackpad",
     category: "control",
     name: ["Phone trackpad and keyboard", "Телефон как тачпад и клавиатура"],
@@ -307,16 +345,29 @@ export const features: Feature[] = [
   },
   {
     category: "control",
-    name: ["Media and power controls", "Медиа и питание"],
+    name: ["Media remote", "Медиапульт"],
     summary: [
-      "Adjust volume, control playback or lock your computer from your phone.",
-      "Меняйте громкость, управляйте воспроизведением или блокируйте компьютер с телефона.",
+      "Control playback and adjust the computer’s volume from your phone.",
+      "Управляйте воспроизведением и громкостью компьютера с телефона.",
     ],
     example: [
-      "Open Remote on your phone and choose a trusted computer with remote control enabled.",
-      "Откройте «Пульт» на телефоне и выберите доверенный компьютер, для которого разрешено удалённое управление.",
+      "Open Remote on your phone to play, pause, skip tracks or mute a trusted computer. On Mac, media keys require Accessibility permission.",
+      "Откройте «Пульт» на телефоне, чтобы запустить или приостановить воспроизведение, переключить трек или отключить звук на доверенном компьютере. На Mac для медиаклавиш нужен «Универсальный доступ».",
     ],
-    support: [host, host, host, trackpad, trackpad],
+    support: [host, host, host, phoneRemote, phoneRemote],
+  },
+  {
+    category: "control",
+    name: ["Power controls", "Управление питанием"],
+    summary: [
+      "Lock, put to sleep or shut down a trusted computer from your phone.",
+      "Блокируйте, переводите в сон или выключайте доверенный компьютер с телефона.",
+    ],
+    example: [
+      "Open Remote on your phone, select your computer and choose one of the available power actions.",
+      "Откройте «Пульт» на телефоне, выберите компьютер и нажмите нужное действие.",
+    ],
+    support: [host, host, host, phoneRemote, phoneRemote],
   },
   {
     category: "control",
