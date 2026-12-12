@@ -128,6 +128,7 @@ const sendsAudio = ["full", ["Sends audio", "Передаёт звук"]] as con
 const playsAudio = ["full", ["Plays audio", "Воспроизводит звук"]] as const;
 const phoneRemote = ["full", ["Remote", "Пульт"]] as const;
 const phoneDisplay = ["partial", ["Viewer only", "Только просмотр"]] as const;
+const inApp = ["partial", ["App interaction", "В приложении"]] as const;
 const all = ["full", "full", "full", "full", "full"] as const;
 const desktops = ["full", "full", "full", "none", "none"] as const;
 
@@ -166,27 +167,21 @@ export const features: Feature[] = [
       "Enable clipboard sharing for the trusted device. On iPhone, open Nexus when sending or receiving clipboard content requires the app to be active.",
       "Включите обмен буфером для доверенного устройства. На iPhone откройте Nexus, если для отправки или получения содержимого требуется активное приложение.",
     ],
-    support: [
-      "full",
-      "full",
-      "full",
-      "full",
-      ["partial", ["App interaction", "В приложении"]],
-    ],
+    support: ["full", "full", "full", "full", inApp],
     visual: "transfer",
   },
   {
     category: "share",
-    name: ["Handoff", "Продолжение (Handoff)"],
+    name: ["Handoff", "Продолжение"],
     summary: [
       "Send a link or text to a paired device and continue using it there.",
       "Отправьте ссылку или текст на сопряжённое устройство и продолжите работу на нём.",
     ],
     example: [
-      "Open Handoff or Links in the Share section, select a paired device and send the link or text.",
-      "В разделе «Обмен» откройте «Продолжение» или «Ссылки», выберите сопряжённое устройство и отправьте ссылку или текст.",
+      "Open Handoff or Links in the Share section, select a paired device and send the link or text. On iPhone, open Nexus to send or open shared content.",
+      "В разделе «Обмен» откройте «Продолжение» или «Ссылки», выберите сопряжённое устройство и отправьте ссылку или текст. На iPhone отправка и открытие работают в приложении Nexus.",
     ],
-    support: all,
+    support: ["full", "full", "full", "full", inApp],
   },
   {
     slug: "remote-desktop",
