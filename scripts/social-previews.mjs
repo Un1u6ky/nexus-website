@@ -18,7 +18,7 @@ const font = {
 const variants = [
   [
     "home",
-    "macos-devices",
+    "macos-share",
     "Your devices.<br>One ecosystem.",
     "Твои устройства.<br>Одна экосистема.",
     "#ecebff",
@@ -32,7 +32,7 @@ const variants = [
   ],
   [
     "screen",
-    "windows-devices",
+    "windows-remote-desktop",
     "Control your<br>desktop remotely.",
     "Управляй рабочим<br>столом удалённо.",
     "#e8f1ff",
@@ -46,7 +46,7 @@ const variants = [
   ],
   [
     "controls",
-    "linux-devices",
+    "ios-trackpad",
     "Your phone.<br>Your trackpad.",
     "Телефон как<br>сенсорная панель.",
     "#e4f6ed",
@@ -80,7 +80,7 @@ try {
         .copy { position: absolute; z-index: 1; left: 67px; top: 85px; }
         h1 { margin: 55px 0 25px; font-size: 57px; letter-spacing: -.06em; line-height: 1.08; font-weight: 760; }
         p { color: #423c8e; }
-        .visual { position: absolute; left: 54%; top: 83px; width: 620px; border-radius: 20px; box-shadow: 0 20px 70px #312f7952; }
+        .visual { position: absolute; left: 54%; top: ${slug === "controls" ? 205 : 83}px; width: 620px; border-radius: 20px; box-shadow: 0 20px 70px #312f7952; }
         .grid { position: absolute; inset: 30px 0 0 38%; background-image: radial-gradient(#4e4a9436 1.5px, transparent 1.5px);
           background-size: 22px 22px; mask-image: radial-gradient(ellipse, black, transparent 78%); }
       </style><div class="grid"></div><img class="visual" src="${screenshot}" alt="">

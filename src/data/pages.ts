@@ -35,6 +35,10 @@ const iosSigningSteps: Text[] = [
     "Если iOS запрашивает доверие к подписи, убедитесь, что она ваша, в разделе «Настройки → Основные → VPN и управление устройством». Если это нужно для установки, включите «Режим разработчика» в разделе «Настройки → Конфиденциальность и безопасность».",
   ],
   [
+    "For background renewal on iPhone, set up SideStore and import the Nexus IPA there. Keep Wi-Fi and LocalDevVPN connected for refreshes. SideStore can renew the signature in the background when iOS allows it.",
+    "Для фонового обновления подписи настройте SideStore и импортируйте в него IPA Nexus. Для обновления нужны Wi-Fi и активный LocalDevVPN. SideStore может обновлять подпись в фоне, когда iOS это позволяет.",
+  ],
+  [
     "Check the expiration in your signing tool and refresh the signature before it expires.",
     "Проверьте срок действия в программе установки и обновите подпись до его окончания.",
   ],
@@ -57,6 +61,17 @@ export const platformGuides: Article[] = platformIds.map((id) => {
             label: ["Choose an installer", "Выбрать установщик"],
             href: `download/#${id}`,
           },
+          ...(id === "ios"
+            ? [
+                {
+                  label: [
+                    "SideStore installation guide",
+                    "Руководство по установке SideStore",
+                  ] as const,
+                  href: "https://docs.sidestore.io/docs/installation/prerequisites.html",
+                },
+              ]
+            : []),
         ],
       },
       {
@@ -85,6 +100,20 @@ export const platformGuides: Article[] = platformIds.map((id) => {
           },
         ],
       },
+      ...(id === "ios"
+        ? [
+            {
+              title: [
+                "Send links from Nexus",
+                "Передача ссылок из Nexus",
+              ] as const,
+              text: [
+                "In Nexus on your iPhone, open Share → Links and choose a trusted device. Paste the address and send it. Open Recent to find your previous links.",
+                "В Nexus на iPhone откройте «Обмен → Ссылки» и выберите доверенное устройство. Вставьте адрес и отправьте его. Ранее переданные ссылки можно найти в списке недавних.",
+              ] as const,
+            },
+          ]
+        : []),
     ],
   };
 });
@@ -108,7 +137,10 @@ export const setup: Article = {
       ],
     },
     {
-      title: ["Compare the pairing codes", "Сверьте коды сопряжения"],
+      title: [
+        "Pair devices for ongoing use",
+        "Выполните сопряжение для постоянного использования",
+      ],
       text: [
         "Open Add device and select the other device. Compare the six-digit codes on both screens, then approve the pairing on each side. Your system may ask you to authenticate.",
         "Откройте «Добавить устройство» и выберите второе устройство. Сверьте шестизначные коды на обоих экранах, затем подтвердите сопряжение с каждой стороны. Система может запросить подтверждение личности.",
@@ -117,8 +149,8 @@ export const setup: Article = {
     {
       title: ["Send your first file", "Отправьте первый файл"],
       text: [
-        "Open Share → Files, choose the paired device and send a file. On the receiving side, check Nexus and the configured destination folder. Enable individual permissions on the device page as you need them.",
-        "Откройте «Обмен → Файлы», выберите сопряжённое устройство и отправьте файл. На принимающей стороне проверьте Nexus и выбранную папку сохранения. Включайте отдельные разрешения на странице устройства по мере необходимости.",
+        "Open Share → Files, select the device and send a file. When sending from a phone on the local network, you can skip pairing for a one-time transfer. With an untrusted device, confirm the warning on the sender and accept the transfer on the receiver.",
+        "Откройте «Обмен → Файлы», выберите устройство и отправьте файл. Для разовой отправки с телефона в локальной сети сопряжение можно пропустить. Если устройства ещё не доверенные, подтвердите отправку после предупреждения и примите запрос на втором устройстве.",
       ],
     },
     {
@@ -282,55 +314,20 @@ const security: Article = {
 
 const support: Article = {
   slug: "support",
-  title: ["Support and feedback", "Поддержка и обратная связь"],
+  title: ["Contact", "Связаться"],
   description: [
-    "Find help, report an issue or support the open-source project.",
-    "Найдите помощь, сообщите о проблеме или поддержите открытый проект.",
+    "Nexus is built and maintained by one developer.",
+    "Nexus разрабатывает и поддерживает один человек.",
   ],
   sections: [
     {
-      title: ["Get help", "Получить помощь"],
+      title: ["Email the developer", "Написать разработчику"],
       text: [
-        "Start with the platform guide and troubleshooting. For a reproducible problem, include your Nexus version, operating systems on both devices and the steps that led to it.",
-        "Начните с руководства для вашей платформы и раздела решения проблем. Если проблема повторяется, укажите версию Nexus, операционные системы обоих устройств и шаги, которые к ней приводят.",
-      ],
-      links: [
-        {
-          label: ["Troubleshooting", "Решение проблем"],
-          href: "docs/troubleshooting/",
-        },
-        {
-          label: [
-            "Report a bug or suggest a feature",
-            "Сообщить об ошибке или предложить функцию",
-          ],
-          href: links.newIssue,
-        },
-      ],
-    },
-    {
-      title: ["Contact or contribute", "Связаться или поучаствовать"],
-      text: [
-        "You can write to the project directly or contribute on GitHub. Use the private channel for security issues.",
-        "Можно написать разработчику напрямую или поучаствовать в проекте на GitHub. Для сообщений об уязвимостях используйте приватный канал.",
+        "For questions about Nexus or to report a problem, email the developer. If you can reproduce the problem, include your Nexus version, operating systems and the steps you took.",
+        "Если у вас есть вопрос о Nexus или возникла проблема, напишите разработчику. Если проблема повторяется, укажите версию Nexus, операционные системы и шаги, которые к ней приводят.",
       ],
       links: [
         { label: ["Email feedback", "Написать письмо"], href: links.feedback },
-        {
-          label: ["Contribution guide", "Руководство для участников"],
-          href: sourceFile("CONTRIBUTING.md"),
-        },
-      ],
-    },
-    {
-      title: ["Support development", "Поддержать разработку"],
-      text: [
-        "Nexus is free and open source. If it helps you, you can support its development through the official Boosty or Tribute links.",
-        "Nexus бесплатен, а исходный код открыт. Если приложение помогает вам, разработку можно поддержать через официальные страницы на Boosty или Tribute.",
-      ],
-      links: [
-        { label: ["Boosty", "Boosty"], href: links.boosty },
-        { label: ["Tribute", "Tribute"], href: links.tribute },
       ],
     },
   ],

@@ -13,13 +13,9 @@ export function pageUrl(lang: Language, slug = "") {
 export const links = {
   source: "https://github.com/Un1u6ky/nexus-website",
   repository: appRepository,
-  issues: `${appRepository}/issues`,
-  newIssue: `${appRepository}/issues/new/choose`,
   security: `${appRepository}/security/advisories/new`,
   releases: `${appRepository}/releases`,
   feedback: "mailto:nexus_app_feedback@proton.me",
-  boosty: "https://boosty.to/un1u6ky/donate",
-  tribute: "https://web.tribute.tg/d/UwQ",
 };
 
 const documentedVersion = "v1.2";
@@ -48,7 +44,10 @@ export const platforms: Record<PlatformId, Platform> = {
   },
   windows: {
     name: "Windows",
-    requirement: ["Windows 11 x64", "Windows 11 x64"],
+    requirement: [
+      "Windows 11 x64 (build 22000 or later)",
+      "Windows 11 x64 (сборка 22000 и новее)",
+    ],
     detail: [
       "Set up a Windows Hello PIN before pairing. The phone microphone needs an installed virtual audio cable for use in other apps.",
       "Перед сопряжением настройте ПИН-код Windows Hello. Для использования микрофона телефона в других программах нужен виртуальный аудиокабель.",
@@ -65,8 +64,8 @@ export const platforms: Record<PlatformId, Platform> = {
       "Проверьте окружение и системные зависимости",
     ],
     detail: [
-      "GNOME on Wayland supports the virtual display. Other desktops can use the screen-sharing portal where supported. Camera output needs v4l2loopback and the virtual microphone uses PipeWire.",
-      "Виртуальный монитор доступен в GNOME на Wayland. Другие окружения могут использовать системный портал захвата экрана там, где он поддерживается. Для вывода камеры нужен v4l2loopback, для виртуального микрофона — PipeWire.",
+      "Linux can show another computer’s virtual display. Creating a virtual display on Linux requires GNOME on Wayland. Other desktops can use the screen-sharing portal where supported. Camera output needs v4l2loopback and the virtual microphone uses PipeWire.",
+      "Linux может показывать виртуальный монитор другого компьютера. Для создания виртуального монитора на Linux нужен GNOME на Wayland. Другие окружения могут использовать системный портал захвата экрана там, где он поддерживается. Для вывода камеры нужен v4l2loopback, для виртуального микрофона — PipeWire.",
     ],
     install: [
       "Choose DEB for Debian or Ubuntu, RPM for Fedora, or the Arch package for Arch or Manjaro. You can also mark AppImage executable and run it without installing.",
@@ -75,7 +74,10 @@ export const platforms: Record<PlatformId, Platform> = {
   },
   android: {
     name: "Android",
-    requirement: ["Android 8 or later", "Android 8 и новее"],
+    requirement: [
+      "Android 8 or later · arm64-v8a or x86_64",
+      "Android 8 и новее · arm64-v8a или x86_64",
+    ],
     detail: [
       "Camera, microphone and notification sharing use Android permissions. Grant access when you enable the corresponding feature.",
       "Камера, микрофон и пересылка уведомлений используют разрешения Android. Предоставляйте доступ при включении соответствующей функции.",
@@ -89,8 +91,8 @@ export const platforms: Record<PlatformId, Platform> = {
     name: "iPhone",
     requirement: ["iOS 17 or later", "iOS 17 и новее"],
     detail: [
-      "The IPA needs to be signed before installation. AltStore or Sideloadly can sign it on a Mac or Windows PC. A free Apple ID signature normally needs renewal after seven days. Some features need capabilities that depend on the signing profile.",
-      "Перед установкой IPA нужно подписать. Для этого можно использовать AltStore или Sideloadly на Mac или Windows. Подпись с бесплатной Apple ID обычно нужно обновлять через семь дней. Доступность некоторых функций зависит от возможностей профиля подписи.",
+      "The IPA needs to be signed before installation. Use AltStore Classic, Sideloadly or SideStore. A free Apple ID signature normally needs renewal after seven days. Some features need capabilities that depend on the signing profile.",
+      "Перед установкой IPA нужно подписать. Используйте AltStore Classic, Sideloadly или SideStore. Подпись с бесплатной Apple ID обычно нужно обновлять через семь дней. Доступность некоторых функций зависит от возможностей профиля подписи.",
     ],
     install: [
       "Follow the iPhone guide to sign and load the IPA. You may need to enable Developer Mode and trust your signing identity on the phone.",
@@ -139,12 +141,12 @@ export const features: Feature[] = [
     category: "share",
     name: ["File sharing", "Передача файлов"],
     summary: [
-      "Send files and folders directly between paired devices.",
-      "Передавайте файлы и папки напрямую между сопряжёнными устройствами.",
+      "Send files and folders directly. For a one-time transfer from a phone, you can send files without pairing.",
+      "Передавайте файлы и папки напрямую. Для разовой отправки файлов с телефона можно обойтись без сопряжения.",
     ],
     example: [
-      "Choose a trusted device in Share → Files and select what to send. On the other device, accept the transfer or check its configured receive folder.",
-      "В разделе «Обмен → Файлы» выберите доверенное устройство и файлы для отправки. На втором устройстве примите передачу или проверьте выбранную папку сохранения.",
+      "In Share → Files, select the device and choose your files. When sending from your phone to an untrusted device on the local network, confirm the warning before sending. The recipient must accept the request.",
+      "В разделе «Обмен → Файлы» выберите устройство и файлы. При отправке с телефона на неподтверждённое устройство в локальной сети подтвердите отправку после предупреждения. Получателю нужно принять запрос.",
     ],
     support: all,
     visual: "transfer",
@@ -178,10 +180,16 @@ export const features: Feature[] = [
       "Отправьте ссылку или текст и откройте его на другом устройстве.",
     ],
     example: [
-      "Choose a paired device in the Links section and send the address.",
-      "Выберите сопряжённое устройство в разделе ссылок и отправьте адрес.",
+      "Choose a paired device and send the address. On iPhone, use Share → Links in Nexus to send a link or reopen one from Recent.",
+      "Выберите сопряжённое устройство и отправьте адрес. На iPhone откройте «Обмен → Ссылки» в Nexus, чтобы отправить ссылку или открыть её повторно из списка недавних.",
     ],
-    support: all,
+    support: [
+      "full",
+      "full",
+      "full",
+      "full",
+      ["partial", ["In the app", "В приложении"]],
+    ],
   },
   {
     slug: "remote-desktop",
@@ -207,13 +215,16 @@ export const features: Feature[] = [
       "Расширьте рабочий стол на другой компьютер, iPhone или Android.",
     ],
     example: [
-      "Create a virtual display from the host. Windows uses the Nexus Display driver; the Linux host requires GNOME on Wayland. Phones display the virtual monitor and can send touch input.",
-      "Создайте виртуальный монитор на хосте. Windows использует драйвер Nexus Display, а Linux-хост требует GNOME на Wayland. Телефоны отображают виртуальный монитор и могут передавать касания.",
+      "Each desktop platform can create a virtual display or show one from another computer. Creating one on Windows requires the Nexus Display driver. On Linux, creating one requires GNOME on Wayland. Phones show the virtual display and can send touch input.",
+      "Каждая настольная платформа может создать виртуальный монитор или показать монитор другого компьютера. Для создания монитора на Windows нужен драйвер Nexus Display, на Linux — GNOME на Wayland. Телефон показывает виртуальный монитор и передаёт касания.",
     ],
     support: [
       "full",
       ["partial", ["Driver required", "Нужен драйвер"]],
-      ["partial", ["GNOME host", "Хост GNOME"]],
+      [
+        "partial",
+        ["Viewer and GNOME Wayland host", "Просмотр и хост на GNOME Wayland"],
+      ],
       phoneDisplay,
       phoneDisplay,
     ],

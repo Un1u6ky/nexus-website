@@ -117,13 +117,13 @@ const steps = [
         <div class="device-scene">
           <img
             class="desktop-shot"
-            src="/media/macos-devices.webp"
+            src="/media/macos-share.webp"
             width="1040"
             height="732"
             alt={
               ru
-                ? "Окно Nexus на Mac со списком устройств"
-                : "Nexus on Mac showing paired devices"
+                ? "Передача файлов в Nexus на Mac"
+                : "Nexus file sharing on Mac"
             }
             fetchpriority="high"
           />
@@ -170,6 +170,12 @@ const steps = [
         ))}
       </ul>
     </div>
+    <p class="shell platform-credit">
+      {ru
+        ? "Робот Android создан и опубликован Google."
+        : "Android robot by Google."}
+      <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>
+    </p>
   </section>
 
   <section class="section shell" id="features">
@@ -233,8 +239,8 @@ const steps = [
       </ol>
       <p class="setup-note">
         {ru
-          ? "Некоторые функции также работают через совместимую mesh-VPN. Возможности зависят от подключения и платформы."
-          : "Some features also work over a compatible mesh VPN. Availability depends on your network and platform."}
+          ? "Для разовой передачи файлов с телефона в локальной сети сопряжение можно пропустить. Некоторые функции также работают через совместимую mesh-VPN. Возможности зависят от подключения и платформы."
+          : "For a one-time file transfer from a phone on the local network, you can skip pairing. Some features also work over a compatible mesh VPN. Availability depends on your network and platform."}
       </p>
     </div>
   </section>
@@ -280,14 +286,11 @@ const steps = [
         <h3>{ru ? "Открытый код" : "Open source"}</h3>
         <p>
           {ru
-            ? "Изучайте исходники, сообщайте об ошибках и участвуйте в разработке Nexus."
-            : "Read the code, report an issue, or contribute to Nexus."}
+            ? "Nexus разрабатывает и поддерживает один человек. Исходный код доступен на GitHub."
+            : "One developer builds and maintains Nexus. The source code is available on GitHub."}
         </p>
         <a href={sourceFile("LICENSE")}>GPL-3.0-or-later</a> ·{" "}
-        <a href={links.newIssue}>
-          {ru ? "Сообщить об ошибке" : "Report an issue"}
-        </a>{" "}
-        · <a href={pageUrl(lang, "support")}>{ru ? "Поддержать" : "Support"}</a>
+        <a href={pageUrl(lang, "support")}>{ru ? "Связаться" : "Contact"}</a>
       </div>
     </div>
   </section>
@@ -467,8 +470,11 @@ const steps = [
   .platform-inner a:hover {
     color: var(--brand);
   }
-  .platform-inner a :global(svg) {
-    color: var(--brand);
+  .platform-credit {
+    padding-bottom: 0.65rem;
+    color: var(--muted);
+    text-align: center;
+    font-size: 0.72rem;
   }
   .feature-actions {
     margin-top: 1.5rem;

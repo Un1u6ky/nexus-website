@@ -1,18 +1,40 @@
 ---
-import { Apple, PanelsTopLeft, Monitor, Smartphone, Bot } from "@lucide/astro";
 import type { PlatformId } from "../lib/release";
+
 interface Props {
   platform: PlatformId;
   size?: number;
 }
 const { platform, size = 22 } = Astro.props;
-const Icon = {
-  macos: Apple,
-  windows: PanelsTopLeft,
-  linux: Monitor,
-  android: Bot,
-  ios: Smartphone,
+const icon = {
+  macos: "finder.png",
+  windows: "windows.svg",
+  linux: "tux.png",
+  android: "android.svg",
+  ios: "apple.svg",
 }[platform];
 ---
 
-<Icon size={size} aria-hidden="true" />
+<img
+  class:list={["platform-icon", { apple: platform === "ios" }]}
+  src={`/media/platforms/${icon}`}
+  width={size}
+  height={size}
+  alt=""
+/>
+
+<style>
+  .platform-icon {
+    display: block;
+    object-fit: contain;
+    flex-shrink: 0;
+  }
+  :global(html[data-theme="dark"]) .apple {
+    filter: invert(1);
+  }
+  @media (prefers-color-scheme: dark) {
+    :global(html:not([data-theme])) .apple {
+      filter: invert(1);
+    }
+  }
+</style>
