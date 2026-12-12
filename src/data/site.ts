@@ -173,6 +173,19 @@ export const features: Feature[] = [
     visual: "transfer",
   },
   {
+    category: "share",
+    name: ["Handoff", "Продолжение (Handoff)"],
+    summary: [
+      "Send a link or text to a paired device and continue using it there.",
+      "Отправьте ссылку или текст на сопряжённое устройство и продолжите работу на нём.",
+    ],
+    example: [
+      "Open Handoff or Links in the Share section, select a paired device and send the link or text.",
+      "В разделе «Обмен» откройте «Продолжение» или «Ссылки», выберите сопряжённое устройство и отправьте ссылку или текст.",
+    ],
+    support: all,
+  },
+  {
     slug: "remote-desktop",
     category: "screen",
     name: ["Remote desktop", "Удалённый рабочий стол"],
