@@ -20,3 +20,6 @@ Third-party components retain their own licenses. The
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for issue reporting, pull requests and
 secret handling.
+
+See [DEPLOYMENT.md](DEPLOYMENT.md) for Cloudflare Pages and release-triggered
+builds (Russian).

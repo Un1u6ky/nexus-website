@@ -1,17 +1,20 @@
 ---
 import Footer from "./Footer.astro";
+import { appRepository, getBuildRelease, latestReleasePage } from "../lib/release";
 
 interface Props {
   lang: "en" | "ru";
 }
 
 const { lang } = Astro.props;
-const app = "https://github.com/Un1u6ky/nexus";
+const release = await getBuildRelease();
+const canonical = Astro.site && new URL(lang === "ru" ? "/ru/" : "/", Astro.site);
 const text = {
   en: {
     title: "Your devices. One ecosystem.",
     description: "Share files and sync your clipboard across macOS, Windows, Linux, Android and iPhone. Nexus connects your devices directly without an account.",
     download: "Download Nexus",
+    release: "Release",
     project: "Nexus app on GitHub",
     otherLanguage: "Русский",
     otherLang: "ru",
@@ -21,6 +24,7 @@ const text = {
     title: "Твои устройства. Одна экосистема.",
     description: "Передавайте файлы и синхронизируйте буфер обмена между macOS, Windows, Linux, Android и iPhone. Nexus соединяет устройства напрямую без учётной записи.",
     download: "Скачать Nexus",
+    release: "Релиз",
     project: "Приложение Nexus на GitHub",
     otherLanguage: "English",
     otherLang: "en",
@@ -35,6 +39,7 @@ const text = {
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={text.description} />
+    {canonical && <link rel="canonical" href={canonical} />}
     <title>Nexus — {text.title}</title>
   </head>
   <body>
@@ -46,9 +51,10 @@ const text = {
       <h1>{text.title}</h1>
       <p>{text.description}</p>
       <div class="actions">
-        <a class="primary" href={`${app}/releases/latest`}>{text.download}</a>
-        <a href={app}>{text.project}</a>
+        <a class="primary" href={latestReleasePage}>{text.download}</a>
+        <a href={appRepository}>{text.project}</a>
       </div>
+      {release && <p class="release"><a href={release.url}>{text.release} {release.tag}</a></p>}
     </main>
     <Footer lang={lang} />
   </body>
@@ -151,6 +157,11 @@ const text = {
     color: var(--background);
     font-weight: 650;
     text-decoration: none;
+  }
+
+  .release {
+    margin: 0.8rem 0 0;
+    font-size: 0.875rem;
   }
 
   .primary:focus-visible {
