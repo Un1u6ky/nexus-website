@@ -12,8 +12,10 @@ import {
 import Site from "../layouts/Site.astro";
 import PlatformIcon from "./PlatformIcon.astro";
 import FeatureGrid from "./FeatureGrid.astro";
+import Compatibility from "./Compatibility.astro";
 import { getBuildRelease, platformIds } from "../lib/release";
 import {
+  features,
   links,
   localize,
   pageUrl,
@@ -27,6 +29,14 @@ interface Props {
 const { lang } = Astro.props;
 const ru = lang === "ru";
 const release = await getBuildRelease();
+const overview = [
+  "file-sharing",
+  "clipboard-sync",
+  "remote-desktop",
+  "second-display",
+  "phone-webcam",
+  "phone-trackpad",
+];
 const title = ru
   ? "Твои устройства. Одна экосистема."
   : "Your devices. One ecosystem.";
@@ -178,13 +188,29 @@ const steps = [
       <a class="button secondary" href={pageUrl(lang, "features")}>
         {ru ? "Все возможности" : "All features"} <ArrowRight size={17} />
       </a>
-      <a
-        class="inline-link"
-        href={`${pageUrl(lang, "features")}#compatibility`}
-      >
-        {ru ? "Таблица совместимости" : "Platform compatibility"}
+      <a class="inline-link" href="#compatibility">
+        {ru ? "Совместимость платформ" : "Platform compatibility"}
       </a>
     </div>
+  </section>
+
+  <section class="section-tight shell compatibility" id="compatibility">
+    <div class="section-heading">
+      <h2>{ru ? "Совместимость платформ" : "Platform compatibility"}</h2>
+      <p class="lead">
+        {ru
+          ? "Проверьте, какие функции доступны на ваших устройствах и в каком направлении они работают."
+          : "Check which features work on your devices and what each device can do."}
+      </p>
+    </div>
+    <Compatibility
+      {lang}
+      rows={features.filter(({ slug }) => slug && overview.includes(slug))}
+    />
+    <a class="inline-link" href={`${pageUrl(lang, "features")}#compatibility`}>
+      {ru ? "Открыть полную таблицу" : "View the full compatibility table"}{" "}
+      <ArrowRight size={17} />
+    </a>
   </section>
 
   <section class="section setup">
@@ -447,6 +473,12 @@ const steps = [
   .feature-actions {
     margin-top: 1.5rem;
     gap: 1.15rem;
+  }
+  .compatibility {
+    padding-top: 0;
+  }
+  .compatibility > a {
+    margin-top: 1rem;
   }
   .setup {
     background: var(--surface);
