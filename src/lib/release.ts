@@ -62,9 +62,24 @@ function assetArchitecture(
   if (/(?:^|[_.-])(?:aarch64|arm64|arm64-v8a)(?:[_.-]|$)/i.test(name))
     return "ARM64";
   if (/(?:^|[_.-])(?:x86|i[3-6]86)(?:[_.-]|$)/i.test(name)) return "x86";
-  if (platform === "macos" && version === "1.2") return "Apple silicon";
-  if (platform === "windows" && version === "1.2") return "x64";
-  if (platform === "android" && version === "1.2" && name === "Nexus-1.2.apk")
+  const [major, minor] = version.split(".").map(Number);
+  // Standard release filenames omit the architecture when there is one build.
+  if (
+    platform === "macos" &&
+    /^nexus-\d+(?:\.\d+){1,2}\.(?:dmg|pkg)$/i.test(name)
+  ) {
+    if (major > 1 || (major === 1 && minor >= 3)) return "Universal";
+    if (version === "1.2") return "Apple silicon";
+  }
+  if (
+    platform === "windows" &&
+    /^nexus-\d+(?:\.\d+){1,2}-(?:setup|portable)\.exe$/i.test(name)
+  )
+    return "x64";
+  if (
+    platform === "android" &&
+    /^nexus(?:-\d+(?:\.\d+){1,2})?\.apk$/i.test(name)
+  )
     return "arm64-v8a, x86_64";
   if (platform === "ios") return "ARM64";
   return "";
@@ -116,7 +131,7 @@ export function parseRelease(
     seen.add(asset.name);
     if (asset.name === "SHA256SUMS") checksums = link;
     const kind =
-      /^nexus[-_]/i.test(asset.name) &&
+      /^nexus(?:[-_]|\.apk$)/i.test(asset.name) &&
       installerPatterns.find(([, , pattern]) =>
         pattern.test(asset.name as string),
       );

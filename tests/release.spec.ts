@@ -73,6 +73,48 @@ test("uses a previous catalog on rate limit, then bundled snapshot if unavailabl
   ).toBe("arm64-v8a, x86_64");
 });
 
+for (const apk of ["Nexus-1.3.apk", "Nexus.apk"]) {
+  test(`recognizes the Nexus 1.3 installers with ${apk}`, () => {
+    const tag = "v1.3";
+    const expected = {
+      "Nexus-1.3.dmg": "Universal",
+      "Nexus-1.3.pkg": "Universal",
+      "Nexus-1.3.0-Setup.exe": "x64",
+      "Nexus-1.3.0-Portable.exe": "x64",
+      "Nexus-1.3-x86_64.AppImage": "x64",
+      "nexus_1.3.0-1_amd64.deb": "x64",
+      "nexus-1.3.0-1.x86_64.rpm": "x64",
+      "nexus-1.3.0-1-x86_64.pkg.tar.zst": "x64",
+      [apk]: "arm64-v8a, x86_64",
+      "Nexus-1.3.ipa": "ARM64",
+    };
+    const payload = {
+      ...snapshot,
+      tag_name: tag,
+      assets: [
+        ...Object.keys(expected),
+        "latest.json",
+        "latest.json.sig",
+        "SHA256SUMS",
+        "Other.apk",
+      ].map((name) => ({
+        name,
+        state: "uploaded",
+        size: 1,
+        browser_download_url: `https://github.com/Un1u6ky/nexus/releases/download/${tag}/${name}`,
+      })),
+    };
+
+    const parsed = parseRelease(payload, true);
+    expect(parsed?.ready).toBe(true);
+    expect(
+      Object.fromEntries(
+        parsed?.installers.map(({ name, arch }) => [name, arch]) ?? [],
+      ),
+    ).toEqual(expected);
+  });
+}
+
 test("renders localized notes safely", () => {
   expect(renderNotes(snapshot.body, "en")).toContain("trackpad");
   expect(renderNotes(snapshot.body, "ru")).toContain("сопряжения");
