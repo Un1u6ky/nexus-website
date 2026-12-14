@@ -1,6 +1,10 @@
 import { expect, test } from "@playwright/test";
 import snapshot from "../src/data/release-snapshot.json" with { type: "json" };
-import { fetchRelease, parseRelease } from "../src/lib/release";
+import {
+  catalogSnapshot,
+  fetchRelease,
+  parseRelease,
+} from "../src/lib/release";
 import { renderNotes } from "../src/lib/notes";
 
 test.beforeEach(({}, info) => {
@@ -95,6 +99,7 @@ for (const apk of ["Nexus-1.3.apk", "Nexus.apk"]) {
         ...Object.keys(expected),
         "latest.json",
         "latest.json.sig",
+        "sidestore.json",
         "SHA256SUMS",
         "Other.apk",
       ].map((name) => ({
@@ -107,6 +112,9 @@ for (const apk of ["Nexus-1.3.apk", "Nexus.apk"]) {
 
     const parsed = parseRelease(payload, true);
     expect(parsed?.ready).toBe(true);
+    expect(parsed?.sidestore).toBe(
+      `https://github.com/Un1u6ky/nexus/releases/download/${tag}/sidestore.json`,
+    );
     expect(
       Object.fromEntries(
         parsed?.installers.map(({ name, arch }) => [name, arch]) ?? [],
@@ -114,6 +122,37 @@ for (const apk of ["Nexus-1.3.apk", "Nexus.apk"]) {
     ).toEqual(expected);
   });
 }
+
+test("keeps sidestore.json and the release update time in the catalog", () => {
+  const tag = "v1.3";
+  const payload = {
+    ...snapshot,
+    tag_name: tag,
+    updated_at: "2026-12-14T12:59:26Z",
+    assets: [
+      ...snapshot.assets.map((asset) => ({
+        ...asset,
+        name: asset.name.replace("1.2.0", "1.3.0").replace("1.2", "1.3"),
+        browser_download_url: `https://github.com/Un1u6ky/nexus/releases/download/${tag}/${asset.name.replace("1.2.0", "1.3.0").replace("1.2", "1.3")}`,
+      })),
+      {
+        name: "sidestore.json",
+        state: "uploaded",
+        size: 7905,
+        browser_download_url: `https://github.com/Un1u6ky/nexus/releases/download/${tag}/sidestore.json`,
+      },
+    ],
+  };
+  const parsed = parseRelease(payload, true)!;
+  expect(parsed.updatedAt).toBe("2026-12-14T12:59:26Z");
+  expect(parsed.sidestore).toContain("/sidestore.json");
+  const roundTripped = parseRelease(catalogSnapshot(parsed), false)!;
+  expect(roundTripped.sidestore).toBe(parsed.sidestore);
+  expect(roundTripped.updatedAt).toBe(parsed.updatedAt);
+  const snapshotParsed = parseRelease(snapshot, false)!;
+  expect(snapshotParsed.sidestore).toBeUndefined();
+  expect(snapshotParsed.updatedAt).toBe(snapshot.published_at);
+});
 
 test("renders localized notes safely", () => {
   expect(renderNotes(snapshot.body, "en")).toContain("trackpad");

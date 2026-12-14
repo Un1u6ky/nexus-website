@@ -44,9 +44,11 @@ export interface Release {
   tag: string;
   url: string;
   date: string;
+  updatedAt: string;
   notes: string;
   installers: Installer[];
   checksums?: string;
+  sidestore?: string;
   current: boolean;
   ready: boolean;
 }
@@ -113,6 +115,7 @@ export function parseRelease(
   const url = `${releasesPage}/tag/${tag}`;
   const installers: Installer[] = [];
   let checksums: string | undefined;
+  let sidestore: string | undefined;
   const seen = new Set<string>();
   for (const asset of payload.assets) {
     if (
@@ -130,6 +133,7 @@ export function parseRelease(
     if (asset.browser_download_url !== link) continue;
     seen.add(asset.name);
     if (asset.name === "SHA256SUMS") checksums = link;
+    if (asset.name === "sidestore.json") sidestore = link;
     const kind =
       /^nexus(?:[-_]|\.apk$)/i.test(asset.name) &&
       installerPatterns.find(([, , pattern]) =>
@@ -158,8 +162,14 @@ export function parseRelease(
     tag,
     url,
     date: payload.published_at,
+    updatedAt:
+      typeof payload.updated_at === "string" &&
+      Number.isFinite(Date.parse(payload.updated_at))
+        ? payload.updated_at
+        : payload.published_at,
     installers,
     checksums,
+    sidestore,
     current,
     ready:
       ["latest.json", "latest.json.sig", "SHA256SUMS"].every((name) =>
@@ -188,12 +198,20 @@ export function catalogSnapshot(release: Release) {
       size: 1,
       browser_download_url: release.checksums,
     });
+  if (release.sidestore)
+    assets.push({
+      name: "sidestore.json",
+      state: "uploaded",
+      size: 1,
+      browser_download_url: release.sidestore,
+    });
   return {
     id: release.id,
     tag_name: release.tag,
     draft: false,
     prerelease: false,
     published_at: release.date,
+    updated_at: release.updatedAt,
     body: release.notes,
     assets,
   };

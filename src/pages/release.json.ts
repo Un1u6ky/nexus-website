@@ -7,5 +7,6 @@ export const GET: APIRoute = async () => {
   return Response.json({
     id: complete ? release.id : null,
     tag: complete ? release.tag : null,
+    updated_at: complete ? release.updatedAt : null,
   });
 };

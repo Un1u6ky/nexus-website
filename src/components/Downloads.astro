@@ -29,6 +29,8 @@ const fileSize = (bytes: number) =>
   `${new Intl.NumberFormat(lang, { maximumFractionDigits: 1 }).format(bytes / 1024 / 1024)} ${ru ? "МиБ" : "MiB"}`;
 const architecture = (arch: string) =>
   arch === "Universal" ? (ru ? "Универсальная" : "Universal") : arch;
+const sidestoreSourceUrl =
+  "https://github.com/Un1u6ky/nexus/releases/latest/download/sidestore.json";
 ---
 
 <Site {lang} slug="download" {title} {description}>
@@ -166,6 +168,29 @@ const architecture = (arch: string) =>
                 .
               </p>
             )}
+            {id === "ios" && release?.sidestore && (
+              <div class="sidestore-source">
+                <a class="file-link" href={release.sidestore}>
+                  <ArrowDownToLine size={18} aria-hidden="true" />
+                  sidestore.json
+                </a>
+                <p class="file-meta">
+                  {[
+                    "JSON",
+                    ru
+                      ? "Source для SideStore и AltStore"
+                      : "Source for SideStore and AltStore",
+                    release.tag,
+                  ].join(" · ")}
+                </p>
+                <p>
+                  {ru
+                    ? "Вставьте адрес целиком в Sources в SideStore или AltStore: Nexus установится из этого source, и SideStore сам покажет обновление, когда выйдет новая версия. Nexus, импортированный отдельным IPA, с source не связывается."
+                    : "Paste the whole address under Sources in SideStore or AltStore: Nexus installs from this source, and SideStore itself shows the update when a new version is out. A Nexus imported as a separate IPA is not linked to the source."}
+                </p>
+                <code>{sidestoreSourceUrl}</code>
+              </div>
+            )}
           </section>
         );
       })}
@@ -288,6 +313,18 @@ const architecture = (arch: string) =>
     display: block;
     overflow-wrap: anywhere;
     margin-top: 0.3rem;
+  }
+  .sidestore-source {
+    padding-top: 0.8rem;
+    border-top: 1px solid var(--line);
+  }
+  .sidestore-source p {
+    margin-left: 1.65rem;
+  }
+  .sidestore-source code {
+    display: block;
+    overflow-wrap: anywhere;
+    margin-left: 1.65rem;
   }
   .release-notice {
     flex-wrap: nowrap;

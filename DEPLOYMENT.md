@@ -57,11 +57,14 @@
    Для тестового запуска с уже опубликованным релизом отметь **force** и
    проверь новую запись в **Cloudflare → Deployments**.
 
-Workflow запускается при публикации стабильного релиза, дважды в сутки и
-вручную. Перед запросом на сборку он проверяет наличие загруженных установщиков
-для пяти платформ, манифеста с подписью и контрольных сумм. Обычный запуск
-пропускает уже опубликованную версию. После запроса на сборку нового релиза
-действие ждёт обновления `/release.json`.
+Workflow запускается при публикации и при правке стабильного релиза, дважды в
+сутки и вручную. Перед запросом на сборку он проверяет наличие загруженных
+установщиков для пяти платформ, манифеста с подписью, контрольных сумм и
+`sidestore.json`. Обычный запуск пропускает версию, которая уже опубликована
+на сайте: workflow сверяет с `/release.json` не только ID релиза, но и его
+`updated_at`, поэтому новый файл или правка заметок в том же релизе тоже
+запускают пересборку. После запроса на сборку действие ждёт совпадения ID и
+`updated_at` в `/release.json`.
 
 Для отката открой **Deployments** и выбери **Rollback to this deployment** у
 последней рабочей production-сборки. Если нужно удержать откат, приостанови
@@ -146,7 +149,7 @@ workflow до исправления. Для перехода на собств�
 
 4. In **Actions → Rebuild Nexus website**, select **Run workflow** from `main`. To test against an already published release, select **force** and check for a new entry in **Cloudflare → Deployments**.
 
-The workflow runs when a stable release is published, twice a day and on demand. Before requesting a build, it checks that installers for all five platforms, a signed manifest and checksums are available. A normal run skips the already published version. When rebuilding for a new release, the workflow waits for `/release.json` to update.
+The workflow runs when a stable release is published or edited, twice a day and on demand. Before requesting a build, it checks that installers for all five platforms, a signed manifest, checksums and `sidestore.json` are available. A normal run skips the version already published on the site: the workflow compares both the release ID and its `updated_at` against `/release.json`, so a new file or edited notes in the same release rebuild the site too. After requesting a build, the workflow waits for the ID and `updated_at` in `/release.json` to match.
 
 To roll back, open **Deployments** and select **Rollback to this deployment** on the last working production build. Pause the workflow if the rollback must stay in place until a fix is ready. To move to your own domain, add it under **Custom domains** and update `SITE_URL` and `NEXUS_WEBSITE_URL`.
 
