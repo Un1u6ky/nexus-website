@@ -2,6 +2,14 @@ const theme = document.querySelector("[data-theme-select]");
 if (theme) {
   theme.value = document.documentElement.dataset.theme ?? "system";
   theme.closest("[data-theme-control]")?.removeAttribute("hidden");
+  theme.addEventListener("pointerdown", () => {
+    theme.setAttribute("data-pointer-focus", "");
+  });
+  for (const event of ["blur", "keydown"]) {
+    theme.addEventListener(event, () => {
+      theme.removeAttribute("data-pointer-focus");
+    });
+  }
   theme.addEventListener("change", () => {
     if (theme.value === "system") delete document.documentElement.dataset.theme;
     else document.documentElement.dataset.theme = theme.value;
