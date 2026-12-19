@@ -263,7 +263,7 @@ h3 {
 .theme {
   position: relative;
 }
-.theme:has(select:focus-visible) {
+.theme:has(select:focus-visible:not([data-pointer-focus])) {
   outline: 2px solid var(--brand);
   outline-offset: 2px;
 }
