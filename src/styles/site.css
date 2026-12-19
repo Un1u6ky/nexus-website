@@ -263,7 +263,7 @@ h3 {
 .theme {
   position: relative;
 }
-.theme:focus-within {
+.theme:has(select:focus-visible) {
   outline: 2px solid var(--brand);
   outline-offset: 2px;
 }
@@ -275,6 +275,7 @@ h3 {
   color: transparent;
   background: transparent;
   border: 0;
+  outline: none;
   appearance: none;
 }
 .theme option {
