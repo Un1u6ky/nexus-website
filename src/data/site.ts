@@ -18,7 +18,7 @@ export const links = {
   feedback: "mailto:nexus_app_feedback@proton.me",
 };
 
-const documentedVersion = "v1.2";
+const documentedVersion = "v2.0";
 export const sourceFile = (name: string) =>
   `${appRepository}/blob/${documentedVersion}/${name}`;
 
@@ -101,7 +101,7 @@ export const platforms: Record<PlatformId, Platform> = {
   },
 };
 
-type Category = "share" | "screen" | "phone" | "control";
+type Category = "share" | "screen" | "media" | "phone" | "control" | "network";
 type Status = "full" | "partial" | "none" | "experimental";
 type Availability = Status | readonly [Status, Text];
 
@@ -135,8 +135,10 @@ const desktops = ["full", "full", "full", "none", "none"] as const;
 export const categories: Record<Category, Text> = {
   share: ["Sharing", "Обмен"],
   screen: ["Screens & input", "Экран и ввод"],
+  media: ["Media", "Медиа"],
   phone: ["Phone features", "Возможности телефона"],
   control: ["Remote control", "Управление"],
+  network: ["Network", "Сеть"],
 };
 
 export const features: Feature[] = [
@@ -160,12 +162,12 @@ export const features: Feature[] = [
     category: "share",
     name: ["Clipboard sync", "Синхронизация буфера"],
     summary: [
-      "Share copied text and images across your devices.",
-      "Передавайте скопированный текст и изображения между своими устройствами.",
+      "Share copied text and images across your devices, with history and resending.",
+      "Передавайте скопированный текст и изображения между устройствами, с историей и повторной отправкой.",
     ],
     example: [
-      "Enable clipboard sharing for the trusted device. On iPhone, open Nexus when sending or receiving clipboard content requires the app to be active.",
-      "Включите обмен буфером для доверенного устройства. На iPhone откройте Nexus, если для отправки или получения содержимого требуется активное приложение.",
+      "Enable clipboard sharing for the trusted device. History shows the source device and time; resend or delete items, or clear the history. On iPhone, open Nexus when sending or receiving clipboard content requires the app to be active.",
+      "Включите обмен буфером для доверенного устройства. В истории видны устройство-источник и время; записи можно отправить повторно, удалить по одной или очистить всю историю. На iPhone откройте Nexus, если для отправки или получения содержимого требуется активное приложение.",
     ],
     support: ["full", "full", "full", "full", inApp],
     visual: "transfer",
@@ -174,12 +176,12 @@ export const features: Feature[] = [
     category: "share",
     name: ["Handoff", "Продолжение"],
     summary: [
-      "Send a link or text to a paired device and continue using it there.",
-      "Отправьте ссылку или текст на сопряжённое устройство и продолжите работу на нём.",
+      "Send a link or text to a paired device and continue using it there, with history and resending.",
+      "Отправьте ссылку или текст на сопряжённое устройство и продолжите работу на нём, с историей и повторной отправкой.",
     ],
     example: [
-      "Open Handoff or Links in the Share section, select a paired device and send the link or text. On iPhone, open Nexus to send or open shared content.",
-      "В разделе «Обмен» откройте «Продолжение» или «Ссылки», выберите сопряжённое устройство и отправьте ссылку или текст. На iPhone отправка и открытие работают в приложении Nexus.",
+      "Open Handoff or Links in the Share section, select a paired device and send the link or text. Recent items can be reopened, copied, deleted or cleared. On iPhone, open Nexus to send or open shared content.",
+      "В разделе «Обмен» откройте «Продолжение» или «Ссылки», выберите сопряжённое устройство и отправьте ссылку или текст. Недавние записи можно открыть снова, скопировать, удалить по одной или очистить историю. На iPhone отправка и открытие работают в приложении Nexus.",
     ],
     support: ["full", "full", "full", "full", inApp],
   },
@@ -188,14 +190,20 @@ export const features: Feature[] = [
     category: "screen",
     name: ["Remote desktop", "Удалённый рабочий стол"],
     summary: [
-      "View and control a Mac, Windows PC or Linux desktop from another supported computer.",
-      "Смотрите экран Mac, Windows или Linux и управляйте компьютером с другого поддерживаемого ПК.",
+      "View and control a Mac, Windows PC or Linux desktop from another supported computer, iPad or Android tablet.",
+      "Смотрите экран Mac, Windows или Linux и управляйте компьютером с другого поддерживаемого ПК, iPad или Android-планшета.",
     ],
     example: [
-      "Allow screen sharing on the host and grant screen capture and input permissions where required. Select the host in Nexus on the viewing computer.",
-      "Разрешите показ экрана в Nexus на компьютере-хосте и выдайте системные разрешения на захват экрана и ввод. На втором компьютере выберите хост.",
+      "Allow screen sharing on the host and grant screen capture and input permissions where required. Select the host in Nexus on the viewing computer, iPad or Android tablet.",
+      "Разрешите показ экрана в Nexus на компьютере-хосте и выдайте системные разрешения на захват экрана и ввод. Выберите хост в Nexus на втором компьютере, iPad или Android-планшете.",
     ],
-    support: desktops,
+    support: [
+      "full",
+      "full",
+      "full",
+      ["partial", ["Tablet views and controls", "Планшет смотрит и управляет"]],
+      ["partial", ["iPad views and controls", "iPad смотрит и управляет"]],
+    ],
     visual: "screen",
   },
   {
@@ -203,12 +211,12 @@ export const features: Feature[] = [
     category: "screen",
     name: ["Second display", "Второй экран"],
     summary: [
-      "Extend your desktop onto another computer, iPhone or Android phone.",
-      "Расширьте рабочий стол на другой компьютер, iPhone или Android.",
+      "Extend your desktop onto another computer, iPhone, iPad or Android phone.",
+      "Расширьте рабочий стол на другой компьютер, iPhone, iPad или Android.",
     ],
     example: [
-      "Each desktop platform can create a virtual display or show one from another computer. Creating one on Windows requires the Nexus Display driver. On Linux, creating one requires GNOME on Wayland. Phones show the virtual display and can send touch input.",
-      "Каждая настольная платформа может создать виртуальный монитор или показать монитор другого компьютера. Для создания монитора на Windows нужен драйвер Nexus Display, на Linux — GNOME на Wayland. Телефон показывает виртуальный монитор и передаёт касания.",
+      "Each desktop platform can create a virtual display or show one from another computer, at 60 or 120 Hz. Creating one on Windows requires the Nexus Display driver. On Linux, creating one requires GNOME on Wayland. Phones show the virtual display and can send touch input.",
+      "Каждая настольная платформа может создать виртуальный монитор или показать монитор другого компьютера, с частотой 60 или 120 Гц. Для создания монитора на Windows нужен драйвер Nexus Display, на Linux — GNOME на Wayland. Телефон показывает виртуальный монитор и передаёт касания.",
     ],
     support: [
       "full",
@@ -236,8 +244,33 @@ export const features: Feature[] = [
     support: desktops,
   },
   {
+    category: "screen",
+    name: ["Drag files between computers", "Перенос файлов курсором"],
+    summary: [
+      "Drag files between paired computers with the shared pointer.",
+      "Перетаскивайте файлы между сопряжёнными компьютерами общим курсором.",
+    ],
+    example: [
+      "Arrange your computers in Nexus and drag a file past the configured edge onto the other computer. Files are dragged from Linux, and files received on Linux go to Downloads.",
+      "Расположите компьютеры в Nexus и перетащите файл за выбранный край экрана на другой компьютер. На Linux файлы можно перетаскивать с него, а принятые на Linux попадают в «Загрузки».",
+    ],
+    support: [
+      "full",
+      "full",
+      [
+        "partial",
+        [
+          "From Linux · received files go to Downloads",
+          "С Linux · принятые файлы в «Загрузки»",
+        ],
+      ],
+      "none",
+      "none",
+    ],
+  },
+  {
     slug: "phone-webcam",
-    category: "phone",
+    category: "media",
     name: ["Phone camera and microphone", "Камера и микрофон телефона"],
     summary: [
       "Use an iPhone or Android phone as a camera or microphone source for your computer.",
@@ -257,39 +290,26 @@ export const features: Feature[] = [
     visual: "camera",
   },
   {
-    category: "phone",
-    name: ["Phone notifications", "Уведомления телефона"],
+    category: "media",
+    name: ["Computer camera and microphone", "Камера и микрофон компьютера"],
     summary: [
-      "Read Android notifications on your computer. Windows and Linux can also receive iPhone notifications over Bluetooth.",
-      "Читайте уведомления Android на компьютере. Windows и Linux также принимают уведомления iPhone по Bluetooth.",
+      "Share a computer’s camera and microphone with another paired computer.",
+      "Передавайте камеру и микрофон компьютера на другой сопряжённый компьютер.",
     ],
     example: [
-      "For Android, allow notification access in system settings. For iPhone, follow the Bluetooth instructions for Windows or Linux.",
-      "На Android предоставьте доступ к уведомлениям. Для iPhone следуйте инструкции Bluetooth для Windows или Linux.",
+      "In Media, choose another computer to use its camera or microphone, or let it use yours. On Windows the shared camera also appears as Nexus Camera.",
+      "В разделе «Медиа» выберите другой компьютер, чтобы использовать его камеру или микрофон, или разрешите ему использовать ваши. На Windows общая камера также доступна как Nexus Camera.",
     ],
     support: [
-      ["partial", ["From Android", "С Android"]],
-      "full",
-      "full",
-      phoneSource,
-      ["partial", ["Bluetooth ANCS", "Bluetooth ANCS"]],
+      ["full", ["Sends and receives", "Передаёт и принимает"]],
+      ["full", ["Sends and receives", "Передаёт и принимает"]],
+      ["full", ["Sends and receives", "Передаёт и принимает"]],
+      "none",
+      "none",
     ],
   },
   {
-    category: "phone",
-    name: ["Photos, contacts and calendar", "Фото, контакты и календарь"],
-    summary: [
-      "Browse supported phone data from a trusted computer after granting access on the phone.",
-      "Просматривайте доступные данные телефона с доверенного компьютера после выдачи разрешений на телефоне.",
-    ],
-    example: [
-      "Enable the individual categories in Nexus on your phone. The computer can then request the categories you allowed.",
-      "Включите нужные категории в Nexus на телефоне. Компьютер сможет запросить только разрешённые категории.",
-    ],
-    support: ["full", "full", "full", phoneSource, phoneSource],
-  },
-  {
-    category: "phone",
+    category: "media",
     name: ["Computer audio on the phone", "Звук компьютера на телефоне"],
     summary: [
       "Listen to audio from your Mac, Windows or Linux computer on your phone.",
@@ -302,7 +322,7 @@ export const features: Feature[] = [
     support: [sendsAudio, sendsAudio, sendsAudio, playsAudio, playsAudio],
   },
   {
-    category: "phone",
+    category: "media",
     name: ["Phone audio on the computer", "Звук телефона на компьютере"],
     summary: [
       "Play supported app audio from your phone on a paired Mac, Windows or Linux computer.",
@@ -324,16 +344,194 @@ export const features: Feature[] = [
     ],
   },
   {
+    category: "media",
+    name: [
+      "Computer sound on another computer",
+      "Звук компьютера на другом компьютере",
+    ],
+    summary: [
+      "Play another paired computer’s sound here, or send this computer’s sound to it.",
+      "Воспроизводите звук другого сопряжённого компьютера здесь или передавайте ему звук этого компьютера.",
+    ],
+    example: [
+      "In Media, select the other computer and start sound streaming. On Mac, allow Screen & System Audio Recording where needed.",
+      "В разделе «Медиа» выберите другой компьютер и запустите передачу звука. На Mac при необходимости разрешите запись экрана и системного звука.",
+    ],
+    support: [
+      ["full", ["Sends and plays", "Передаёт и воспроизводит"]],
+      ["full", ["Sends and plays", "Передаёт и воспроизводит"]],
+      ["full", ["Sends and plays", "Передаёт и воспроизводит"]],
+      [
+        "partial",
+        ["Tablet sends and plays", "Планшет передаёт и воспроизводит"],
+      ],
+      ["partial", ["iPad sends and plays", "iPad передаёт и воспроизводит"]],
+    ],
+  },
+  {
+    category: "phone",
+    name: ["Phone notifications", "Уведомления телефона"],
+    summary: [
+      "Read phone notifications on your computer and reply to supported Android notifications. Windows and Linux can also receive iPhone notifications over Bluetooth.",
+      "Читайте уведомления телефона на компьютере и отвечайте на поддерживаемые уведомления Android. Windows и Linux также принимают уведомления iPhone по Bluetooth.",
+    ],
+    example: [
+      "For Android, allow notification access in system settings and reply from supported notifications. iPad also receives Android notifications over the local network and Bluetooth; iPhone notifications are not sent through Nexus and can reach Windows or Linux over Bluetooth ANCS.",
+      "На Android предоставьте доступ к уведомлениям и отвечайте на поддерживаемые уведомления. iPad также принимает уведомления Android по локальной сети и Bluetooth; уведомления iPhone не передаются через Nexus и могут приходить на Windows или Linux по Bluetooth ANCS.",
+    ],
+    support: [
+      ["partial", ["From Android · can reply", "С Android · можно ответить"]],
+      [
+        "full",
+        [
+          "Android replies · iPhone over Bluetooth",
+          "Ответы на Android · iPhone по Bluetooth",
+        ],
+      ],
+      [
+        "full",
+        [
+          "Android via Nexus · iPhone over Bluetooth",
+          "Android через Nexus · iPhone по Bluetooth",
+        ],
+      ],
+      [
+        "partial",
+        [
+          "Sends · tablet receives and replies",
+          "Отправляет · планшет принимает и отвечает",
+        ],
+      ],
+      [
+        "partial",
+        [
+          "Bluetooth ANCS · iPad receives Android",
+          "Bluetooth ANCS · iPad принимает Android",
+        ],
+      ],
+    ],
+  },
+  {
+    category: "phone",
+    name: ["Photos, contacts and calendar", "Фото, контакты и календарь"],
+    summary: [
+      "Browse supported phone data from a trusted computer after granting access on the phone.",
+      "Просматривайте доступные данные телефона с доверенного компьютера после выдачи разрешений на телефоне.",
+    ],
+    example: [
+      "Enable the individual categories in Nexus on your phone. The computer can then request the categories you allowed.",
+      "Включите нужные категории в Nexus на телефоне. Компьютер сможет запросить только разрешённые категории.",
+    ],
+    support: [
+      "full",
+      "full",
+      "full",
+      ["partial", ["Sends · tablet views", "Отправляет · планшет смотрит"]],
+      ["full", ["Sends · iPad views", "Отправляет · iPad смотрит"]],
+    ],
+  },
+  {
+    category: "phone",
+    name: ["Dialer and SMS draft", "Набор номера и черновик SMS"],
+    summary: [
+      "Open a phone number or a prepared message on your phone to confirm and send it there.",
+      "Открывайте номер телефона или подготовленное сообщение на телефоне, чтобы подтвердить и отправить их там.",
+    ],
+    example: [
+      "Choose a number to call or a message draft on the computer. The phone shows the dialer or SMS screen so you can confirm and send it yourself; a tablet asks the phone to show it.",
+      "Выберите номер для звонка или черновик сообщения на компьютере. Телефон откроет набор номера или экран SMS, чтобы вы сами подтвердили и отправили его; планшет запрашивает показ на телефоне.",
+    ],
+    support: [
+      ["full", ["Asks on phone", "Запрашивает на телефоне"]],
+      ["full", ["Asks on phone", "Запрашивает на телефоне"]],
+      ["full", ["Asks on phone", "Запрашивает на телефоне"]],
+      ["full", ["Shows · tablet asks", "Показывает · планшет запрашивает"]],
+      ["full", ["Shows", "Показывает"]],
+    ],
+  },
+  {
+    category: "phone",
+    name: ["Calls and messages", "Звонки и сообщения"],
+    summary: [
+      "Control Android calls, browse the call log, and read or send SMS from your computer.",
+      "Управляйте звонками Android, смотрите журнал звонков и читайте или отправляйте SMS с компьютера.",
+    ],
+    example: [
+      "Open Calls or Messages for a paired Android phone. Call history stays on the computer across restarts, Delivered appears after a delivery report, and an incoming call opens in its own window even when Nexus is minimized. On Android, grant call and SMS permissions on the phone.",
+      "Откройте «Звонки» или «Сообщения» для сопряжённого Android-телефона. История звонков сохраняется на компьютере после перезапуска, «Доставлено» появляется после отчёта о доставке, а входящий звонок открывается в отдельном окне, даже когда Nexus свёрнут. На Android разрешите приложению доступ к звонкам и SMS.",
+    ],
+    support: [
+      "full",
+      "full",
+      "full",
+      ["partial", ["With permission", "С разрешения"]],
+      "none",
+    ],
+  },
+  {
+    category: "phone",
+    name: ["Computer as a phone headset", "Компьютер как гарнитура телефона"],
+    summary: [
+      "Use a Mac, Windows PC or Linux computer as a Bluetooth headset for a paired Android phone or iPhone.",
+      "Используйте Mac, ПК с Windows или Linux как Bluetooth-гарнитуру для сопряжённого Android или iPhone.",
+    ],
+    example: [
+      "Answer, decline, hold or end a call and mute the microphone from the computer. On Windows and Linux call audio goes through the computer; on Mac the computer controls the call and audio stays on the phone. Linux needs PipeWire 1.4 or later; Windows uses the headset package.",
+      "Отвечайте на звонок, отклоняйте, удерживайте или завершайте его и выключайте микрофон с компьютера. На Windows и Linux звук звонка идёт через компьютер; на Mac компьютер управляет звонком, а звук остаётся на телефоне. На Linux нужен PipeWire 1.4 или новее, на Windows — пакет гарнитуры.",
+    ],
+    support: [
+      [
+        "partial",
+        [
+          "Controls calls · audio on phone",
+          "Управляет звонками · звук на телефоне",
+        ],
+      ],
+      [
+        "partial",
+        ["Via Windows headset package", "Через пакет гарнитуры Windows"],
+      ],
+      ["partial", ["PipeWire 1.4+", "PipeWire 1.4+"]],
+      ["full", ["Via system", "Через систему"]],
+      ["full", ["Via system", "Через систему"]],
+    ],
+  },
+  {
+    category: "phone",
+    name: ["Do Not Disturb sync", "Синхронизация «Не беспокоить»"],
+    summary: [
+      "Keep Do Not Disturb in sync across your phones and computers.",
+      "Поддерживайте режим «Не беспокоить» одинаковым на телефонах и компьютерах.",
+    ],
+    example: [
+      "On computers, enable sync in Phone › Notifications. On iPhone and iPad, use the Shortcuts action with a personal automation or route changes through a Mac. Changes sync over the local network and Bluetooth, and the latest change wins.",
+      "На компьютерах включите синхронизацию в разделе «Телефон › Уведомления». На iPhone и iPad используйте действие в «Командах» с личной автоматизацией или передавайте изменения через Mac. Синхронизация идёт по локальной сети и Bluetooth, побеждает последнее изменение.",
+    ],
+    support: [
+      ["partial", ["Through Shortcuts", "Через «Команды»"]],
+      "full",
+      "full",
+      "full",
+      [
+        "partial",
+        [
+          "Shortcuts confirmation · automation via Mac",
+          "Подтверждение в «Командах» · автоматизация через Mac",
+        ],
+      ],
+    ],
+  },
+  {
     slug: "phone-trackpad",
     category: "control",
     name: ["Phone trackpad and keyboard", "Телефон как тачпад и клавиатура"],
     summary: [
-      "Use your phone to point, scroll and type on a trusted computer.",
-      "Управляйте курсором, прокручивайте и печатайте на доверенном компьютере с телефона.",
+      "Use your phone to point, scroll, pinch to zoom and type on a trusted computer, and switch windows or desktops.",
+      "Управляйте курсором, прокручивайте, масштабируйте жестом и печатайте на доверенном компьютере, переключайте окна и рабочие столы.",
     ],
     example: [
-      "On your phone, open Remote, pick your computer, and open Trackpad. On the computer, allow remote control for that phone and grant any system input permissions.",
-      "На телефоне откройте «Пульт», выберите компьютер и нажмите «Сенсорная панель». На компьютере разрешите управление с этого телефона и выдайте системные разрешения на ввод.",
+      "On your phone, open Remote, pick your computer, and open Trackpad. Move the pointer, use all three mouse buttons, scroll, pinch to zoom, switch windows or desktops and type. On the computer, allow remote control for that phone and grant any system input permissions.",
+      "На телефоне откройте «Пульт», выберите компьютер и нажмите «Сенсорная панель». Перемещайте указатель, используйте три кнопки мыши, прокручивайте, масштабируйте жестом, переключайте окна и рабочие столы и вводите текст. На компьютере разрешите управление с этого телефона и выдайте системные разрешения на ввод.",
     ],
     support: [host, host, host, trackpad, trackpad],
     visual: "controls",
@@ -376,6 +574,74 @@ export const features: Feature[] = [
       "Откройте карточку доступного устройства и нажмите «Воспроизвести звук».",
     ],
     support: all,
+  },
+  {
+    category: "network",
+    name: ["Nexus Web", "Nexus Web"],
+    summary: [
+      "Open a computer’s files, clipboard, screen, media and controls from a browser or installed PWA on another device.",
+      "Открывайте файлы, буфер, экран, медиа и управление компьютером из браузера или установленного PWA на другом устройстве.",
+    ],
+    example: [
+      "Enable Nexus Web on a Mac, Windows PC or Linux computer, open the local address or scan the QR code on the other device, install the local certificate once and enter the one-time code. Each paired browser gets separate permissions. The server is off by default and works only on the local network.",
+      "Включите Nexus Web на Mac, Windows или Linux, откройте локальный адрес или отсканируйте QR-код на другом устройстве, один раз установите локальный сертификат и введите одноразовый код. Каждый сопряжённый браузер получает отдельные разрешения. Сервер выключен по умолчанию и работает только в локальной сети.",
+    ],
+    support: [
+      ["full", ["Server", "Сервер"]],
+      ["full", ["Server", "Сервер"]],
+      ["full", ["Server", "Сервер"]],
+      ["full", ["Browser / PWA", "Браузер / PWA"]],
+      ["full", ["Browser / PWA", "Браузер / PWA"]],
+    ],
+  },
+  {
+    category: "network",
+    name: ["Nexus Direct", "Nexus Direct"],
+    summary: [
+      "Connect trusted devices directly even when they do not share a local network.",
+      "Соединяйте доверенные устройства напрямую, даже если у них нет общей локальной сети.",
+    ],
+    example: [
+      "Nexus suggests a direct connection for files, clipboard, camera and microphone, remote desktop and virtual display when devices are nearby but share no network. A new device without a network is confirmed with a six-digit code. The device page shows the route, latency, resumed transfers and Check connection. On iPhone or iPad with a free Apple ID, choose a Wi-Fi network and enter the password shown in Nexus when first connecting to Android, Windows or Linux.",
+      "Nexus предлагает прямое подключение для файлов, буфера, камеры и микрофона, удалённого стола и виртуального монитора, когда устройства рядом, но в разных сетях. Новое устройство без общей сети подтверждается шестизначным кодом. На странице устройства видны маршрут, задержка, число возобновлённых передач и кнопка «Проверить соединение». На iPhone или iPad с бесплатной учётной записью Apple при первом подключении к Android, Windows или Linux выберите сеть Wi-Fi и вставьте пароль из Nexus.",
+    ],
+    support: [
+      [
+        "full",
+        [
+          "Peer-to-peer with Apple · joins Windows, Android, Linux",
+          "Напрямую с Apple · подключается к Windows, Android, Linux",
+        ],
+      ],
+      [
+        "full",
+        [
+          "Hosts for all platforms · joins Windows",
+          "Точка для всех платформ · подключается к Windows",
+        ],
+      ],
+      [
+        "full",
+        [
+          "Hosts for Apple, Android, Linux · joins Windows, Android, Linux",
+          "Точка для Apple, Android, Linux · подключается к Windows, Android, Linux",
+        ],
+      ],
+      [
+        "full",
+        [
+          "Hosts for Apple, Android, Linux · joins Windows, Android, Linux",
+          "Точка для Apple, Android, Linux · подключается к Windows, Android, Linux",
+        ],
+      ],
+      [
+        "full",
+        [
+          "Peer-to-peer with Apple · joins Android, Windows, Linux",
+          "Напрямую с Apple · подключается к Android, Windows, Linux",
+        ],
+      ],
+    ],
   },
 ];
 
